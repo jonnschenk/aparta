@@ -60,6 +60,8 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
     };
   }, [cobro.cobroId, pagado, vencido, onPagado]);
 
+  const minutos = Math.ceil(restante / 60);
+
   return (
     <main className={styles.pantalla}>
       <button
@@ -112,11 +114,9 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
                 Anticipo de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
               </p>
 
-              <div
-                className={`${styles.qr} ${vencido ? "" : styles.qrListo}`}
-                role="img"
-                aria-label="Código QR de CoDi para pagar el anticipo"
-              >
+              {/* role="img" va en el QR mismo: si envolviera al div, el lector de
+                  pantalla no leería el aviso de "Se acabó el tiempo". */}
+              <div className={`${styles.qr} ${vencido ? "" : styles.qrListo}`}>
                 {vencido ? (
                   <span className={styles.errorTexto}>
                     Se acabó el tiempo. Vuelve atrás y toca Apartar otra vez.
@@ -128,6 +128,8 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
                     level="L"
                     fgColor="#11120d"
                     bgColor="#ffffff"
+                    role="img"
+                    aria-label="Código QR de CoDi para pagar el anticipo"
                   />
                 )}
               </div>
@@ -135,13 +137,27 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
           )}
         </div>
 
-        <div className={styles.talon} role="status">
+        <div className={styles.talon}>
           {pagado ? (
-            <span className={styles.tiempo}>Pago recibido</span>
+            <span className={styles.tiempo} role="status">
+              Pago recibido
+            </span>
           ) : (
             <>
-              <span className={styles.tiempo}>{formatoReloj(restante)}</span>
-              <span className={styles.suave}>
+              {/* El reloj cambia cada segundo: se oculta al lector de pantalla
+                  para que no lo lea sin parar. En su lugar va un texto oculto
+                  con los minutos que quedan. */}
+              <span className={styles.tiempo} aria-hidden="true">
+                {formatoReloj(restante)}
+              </span>
+              {!vencido && (
+                <span className={styles.soloLector}>
+                  {minutos === 1
+                    ? "Queda 1 minuto para pagar."
+                    : `Quedan ${minutos} minutos para pagar.`}
+                </span>
+              )}
+              <span className={styles.suave} role="status">
                 {vencido ? "Tiempo agotado" : "Esperando tu pago"}
               </span>
             </>
