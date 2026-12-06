@@ -1,0 +1,152 @@
+.pantalla {
+  position: relative;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 92px 24px 32px;
+}
+
+.volver {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d8cfbc;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #11120d;
+  cursor: pointer;
+}
+
+.muestra {
+  position: absolute;
+  top: 36px;
+  right: 24px;
+  font-size: 13px;
+  color: #565449;
+}
+
+.boleto {
+  filter: drop-shadow(0 22px 20px rgba(17, 18, 13, 0.12));
+}
+
+.cuerpo {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 0 40px;
+  border: 1px solid #d8cfbc;
+  border-bottom: 0;
+  border-radius: 24px 24px 0 0;
+  background: #ffffff;
+}
+
+.talon {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  border: 1px solid #d8cfbc;
+  border-top: 0;
+  border-radius: 0 0 24px 24px;
+  background: #ffffff;
+}
+
+/* Muescas: dos circulos del color del fondo en la union del boleto */
+.cuerpo::before,
+.cuerpo::after,
+.talon::before,
+.talon::after {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d8cfbc;
+  border-radius: 50%;
+  background: #fffbf4;
+}
+
+.cuerpo::before {
+  left: -15px;
+  bottom: -15px;
+}
+
+.cuerpo::after {
+  right: -15px;
+  bottom: -15px;
+}
+
+.talon::before {
+  left: -15px;
+  top: -15px;
+}
+
+.talon::after {
+  right: -15px;
+  top: -15px;
+}
+
+.monto {
+  font-size: 60px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.concepto {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #565449;
+}
+
+.qr {
+  display: grid;
+  place-items: center;
+  width: 216px;
+  height: 216px;
+  margin-top: 36px;
+  border: 2px dashed #d8cfbc;
+  border-radius: 12px;
+  font-size: 14px;
+  color: #565449;
+}
+
+.tiempo {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.suave {
+  font-size: 14px;
+  color: #565449;
+}
+
+.ayuda {
+  max-width: 260px;
+  margin: 32px auto 0;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #565449;
+}
+
+.qrListo {
+  border: 0;
+  border-radius: 0;
+}
+
+.errorTexto {
+  padding: 0 16px;
+  text-align: center;
+  line-height: 1.4;
+}

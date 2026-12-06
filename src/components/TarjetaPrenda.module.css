@@ -1,0 +1,86 @@
+.pantalla {
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.encabezado,
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+
+.encabezado {
+  padding: 24px 24px 0;
+}
+
+.marca {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.suave {
+  font-size: 13px;
+  color: #565449;
+}
+
+.marco {
+  margin: 16px 24px 0;
+  aspect-ratio: 342 / 540;
+  border: 1px solid #d8cfbc;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #e3e4df;
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detalle {
+  margin-top: auto;
+  padding: 20px 24px 28px;
+}
+
+.titulo {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.talla {
+  margin-top: 4px;
+  font-size: 15px;
+  color: #565449;
+}
+
+.boton {
+  width: 100%;
+  height: 56px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 28px;
+  background: #11120d;
+  color: #fffbf4;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton:active {
+  transform: scale(0.96);
+}
+
+.nota {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #565449;
+}
