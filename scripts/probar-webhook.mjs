@@ -8,7 +8,7 @@ if (!secreto) {
   process.exit(1);
 }
 
-const url = "http://localhost:3000/api/webhook";
+const url = process.env.URL_WEBHOOK ?? "http://localhost:3000/api/webhook";
 const wh = new Webhook(secreto);
 
 const evento = {

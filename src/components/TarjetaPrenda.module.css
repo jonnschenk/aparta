@@ -84,3 +84,19 @@
   font-size: 13px;
   color: #565449;
 }
+.boton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.boton:disabled:active {
+  transform: none;
+}
+
+.mensaje {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #9b2c1f;
+}
