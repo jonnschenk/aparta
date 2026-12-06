@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server";
 import { Webhook } from "standardwebhooks";
-
-// TEMPORAL: lista en memoria de pagos ya vistos. Se pierde al reiniciar el
-// servidor y no se comparte entre instancias. Cuando tengamos base de datos,
-// esta revision se hace ahi.
-const pagosProcesados = new Set();
+import { obtenerSupabase } from "../../../lib/supabase";
 
 export async function POST(request) {
   const secreto = process.env.PEY_WEBHOOK_SECRET;
   if (!secreto) {
     return NextResponse.json(
-      { error: "Falta PEY_WEBHOOK_SECRET en .env.local" },
+      { error: "Falta PEY_WEBHOOK_SECRET" },
       { status: 500 }
     );
   }
@@ -32,21 +28,45 @@ export async function POST(request) {
     return NextResponse.json({ recibido: true, ignorado: evento.type });
   }
 
-  // Un mismo QR puede pagarse mas de una vez; cada pago trae su propio
-  // transactionId. Con el evitamos procesar dos veces el mismo pago.
-  if (pagosProcesados.has(evento.transactionId)) {
-    return NextResponse.json({ recibido: true, duplicado: true });
+  const { codiQrId, transactionId, amount, datePaid } = evento;
+  if (
+    typeof codiQrId !== "string" ||
+    typeof transactionId !== "string" ||
+    typeof amount !== "number"
+  ) {
+    return NextResponse.json({ error: "Aviso incompleto" }, { status: 400 });
   }
-  pagosProcesados.add(evento.transactionId);
 
-  console.log("Pago recibido:", {
-    codiQrId: evento.codiQrId,
-    transactionId: evento.transactionId,
-    amount: evento.amount,
-    datePaid: evento.datePaid,
+  let supabase;
+  try {
+    supabase = obtenerSupabase();
+  } catch {
+    return NextResponse.json(
+      { error: "Falta configurar Supabase" },
+      { status: 500 }
+    );
+  }
+
+  // La base de datos decide todo en una sola operacion: si el pago ya estaba
+  // registrado, si la prenda sigue bloqueada con ese cobro y si el monto alcanza.
+  const pagadoEn =
+    typeof datePaid === "number" ? new Date(datePaid * 1000).toISOString() : null;
+
+  const { data: resultado, error } = await supabase.rpc("registrar_pago", {
+    p_cobro_id: codiQrId,
+    p_pago_id: transactionId,
+    p_monto: amount,
+    p_pagado_en: pagadoEn,
   });
 
-  // PENDIENTE: aqui marcaremos la prenda como apartada en la base de datos.
+  if (error) {
+    // Respondemos 500 para que, si Pey reintenta, el pago se vuelva a intentar.
+    // Es seguro repetirlo: un mismo pago nunca se aplica dos veces.
+    console.error("registrar_pago falló:", error.message);
+    return NextResponse.json({ error: "No pude registrar el pago" }, { status: 500 });
+  }
 
-  return NextResponse.json({ recibido: true });
+  console.log("Pago recibido:", { codiQrId, transactionId, amount, resultado });
+
+  return NextResponse.json({ recibido: true, resultado });
 }
