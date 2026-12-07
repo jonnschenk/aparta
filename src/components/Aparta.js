@@ -1,8 +1,24 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import {
+  ViewTransition,
+  addTransitionType,
+  startTransition,
+  useCallback,
+  useState,
+} from "react";
 import TarjetaPrenda from "./TarjetaPrenda";
 import PantallaPago from "./PantallaPago";
+
+// Cómo se desliza cada pantalla al entrar y salir. "nav-forward" (hacia el
+// pago) va a la izquierda; "nav-back" (de regreso a la prenda), a la derecha.
+// Cualquier otro cambio (un aviso, el botón cargando) no anima nada.
+// Las animaciones viven en globals.css (::view-transition-…).
+const DESLIZAR = {
+  enter: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
+  exit: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
+  default: "none",
+};
 
 export default function Aparta({ prenda }) {
   const [vista, setVista] = useState("prenda");
@@ -11,15 +27,36 @@ export default function Aparta({ prenda }) {
   const [mensaje, setMensaje] = useState("");
   const [ocupada, setOcupada] = useState(false);
   const [pagada, setPagada] = useState(false);
+  // La entrada escalonada de la tarjeta solo se ve la primera vez; al volver
+  // del pago, la tarjeta regresa deslizándose.
+  const [yaSalio, setYaSalio] = useState(false);
 
   // useCallback mantiene la misma función entre renders; así el reloj que
   // pregunta por el pago no se reinicia sin necesidad.
   const alPagar = useCallback(() => setPagada(true), []);
 
+  // Cambiar de pantalla dentro de una transición con su tipo: así React le
+  // pide al navegador que anime el cambio (View Transitions).
+  function irAPago(nuevoCobro) {
+    startTransition(() => {
+      addTransitionType("nav-forward");
+      if (nuevoCobro) setCobro(nuevoCobro);
+      setYaSalio(true);
+      setVista("pago");
+    });
+  }
+
+  function volverAPrenda() {
+    startTransition(() => {
+      addTransitionType("nav-back");
+      setVista("prenda");
+    });
+  }
+
   async function apartar() {
     // Si ya tienes un cobro vigente, vuelves a verlo en lugar de pedir otro.
     if (cobro && cobro.venceEn > Date.now()) {
-      setVista("pago");
+      irAPago();
       return;
     }
 
@@ -45,12 +82,11 @@ export default function Aparta({ prenda }) {
 
       // Guardamos cuándo vence usando los segundos que calculó el servidor,
       // así no dependemos de que el reloj de tu teléfono esté bien.
-      setCobro({
+      irAPago({
         cobroId: datos.cobroId,
         qrString: datos.qrString,
         venceEn: Date.now() + datos.segundosRestantes * 1000,
       });
-      setVista("pago");
     } catch {
       setMensaje("No pude generar el cobro. Intenta otra vez.");
     } finally {
@@ -60,12 +96,14 @@ export default function Aparta({ prenda }) {
 
   if (vista === "pago" && cobro) {
     return (
-      <PantallaPago
-        prenda={prenda}
-        cobro={cobro}
-        onPagado={alPagar}
-        onVolver={() => setVista("prenda")}
-      />
+      <ViewTransition key="pago" {...DESLIZAR}>
+        <PantallaPago
+          prenda={prenda}
+          cobro={cobro}
+          onPagado={alPagar}
+          onVolver={volverAPrenda}
+        />
+      </ViewTransition>
     );
   }
 
@@ -77,11 +115,14 @@ export default function Aparta({ prenda }) {
   }
 
   return (
-    <TarjetaPrenda
-      prenda={prendaVisible}
-      onApartar={apartar}
-      cargando={cargando}
-      mensaje={mensaje}
-    />
+    <ViewTransition key="prenda" {...DESLIZAR}>
+      <TarjetaPrenda
+        prenda={prendaVisible}
+        onApartar={apartar}
+        cargando={cargando}
+        mensaje={mensaje}
+        animarEntrada={!yaSalio}
+      />
+    </ViewTransition>
   );
 }

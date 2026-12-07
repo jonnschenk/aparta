@@ -9,3 +9,108 @@ body {
   color: #11120d;
   font-weight: 500;
 }
+/* ---------- Paso entre la tarjeta y el pago (View Transitions) ----------
+   Aparta.js marca cada cambio con un tipo: "nav-forward" (hacia el pago) o
+   "nav-back" (de regreso). La pantalla que sale se va 60px hacia un lado
+   desvaneciéndose y la que entra llega desde el otro. Curva de dos puntos
+   (--ease de la agencia). En navegadores sin soporte, el cambio es directo. */
+::view-transition-old(.nav-forward) {
+  --desliz: -60px;
+  animation:
+    150ms ease-in both desvanece reverse,
+    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza reverse;
+}
+::view-transition-new(.nav-forward) {
+  --desliz: 60px;
+  animation:
+    210ms ease-out 150ms both desvanece,
+    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza;
+}
+::view-transition-old(.nav-back) {
+  --desliz: 60px;
+  animation:
+    150ms ease-in both desvanece reverse,
+    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza reverse;
+}
+::view-transition-new(.nav-back) {
+  --desliz: -60px;
+  animation:
+    210ms ease-out 150ms both desvanece,
+    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza;
+}
+
+@keyframes desvanece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes desliza {
+  from {
+    translate: var(--desliz);
+  }
+  to {
+    translate: 0;
+  }
+}
+
+/* ---------- El boleto al llegar el pago (PantallaPago.js) ----------
+   «desprende»: el talón viaja de la base del boleto a su lugar sobre la
+   foto, inclinándose, con un rebote al aterrizar (curva --spring de dos
+   puntos); mientras viaja, el reloj se desvanece y entra «Apartada».
+   «revela»: el cuerpo con el QR se transforma en la foto de la prenda.
+   «aparece»: «Es tuya» sube cuando el talón ya aterrizó.
+   «se-va»: la ayuda de CoDi se desvanece. */
+::view-transition-group(.desprende) {
+  animation-duration: 1.5s;
+  animation-delay: 0.3s;
+  animation-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1);
+  animation-fill-mode: both;
+}
+::view-transition-old(.desprende) {
+  animation: 400ms ease-in 0.3s both desvanece reverse;
+}
+::view-transition-new(.desprende) {
+  animation: 600ms ease-out 0.8s both desvanece;
+}
+
+::view-transition-group(.revela) {
+  animation-duration: 1.3s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+::view-transition-old(.revela) {
+  animation: 500ms ease-in both desvanece reverse;
+}
+::view-transition-new(.revela) {
+  height: 100%;
+  object-fit: cover;
+  animation: 800ms ease-out 0.5s both desvanece;
+}
+
+::view-transition-new(.aparece) {
+  animation: 700ms cubic-bezier(0.65, 0, 0.35, 1) 1.6s both sube;
+}
+::view-transition-old(.se-va) {
+  animation: 300ms ease-in both desvanece reverse;
+}
+
+@keyframes sube {
+  from {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}
+
+/* Que los toques no se pierdan mientras corre la animación. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* Sin movimiento: el cambio de pantalla es inmediato. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

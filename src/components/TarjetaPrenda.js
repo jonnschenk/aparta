@@ -2,7 +2,13 @@ import { pesos } from "../lib/formato";
 import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./TarjetaPrenda.module.css";
 
-export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) {
+export default function TarjetaPrenda({
+  prenda,
+  onApartar,
+  cargando,
+  mensaje,
+  animarEntrada = false,
+}) {
   // Solo una prenda apartada (ya pagada) desactiva el botón. Si está
   // bloqueada, el bloqueo vence solo: dejamos intentar y el servidor decide.
   const apartada = prenda.estado === "apartada";
@@ -12,16 +18,16 @@ export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) 
       : "";
 
   let textoBoton = `Apartar con ${pesos(prenda.anticipo)}`;
-  if (cargando) {
-    textoBoton = "Generando tu cobro…";
-  } else if (apartada) {
+  if (apartada) {
     textoBoton = "Apartada";
   }
 
   const aviso = mensaje || avisoBloqueo;
 
   return (
-    <main className={styles.pantalla}>
+    <main
+      className={`${styles.pantalla} ${animarEntrada ? styles.entrada : ""}`}
+    >
       <header className={styles.encabezado}>
         <LogoDosPuntos className={styles.logo} />
         <span className={styles.etiqueta}>Tienda</span>
@@ -48,8 +54,22 @@ export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) 
           className={styles.boton}
           onClick={onApartar}
           disabled={cargando || apartada}
+          aria-busy={cargando}
         >
-          {textoBoton}
+          {cargando ? (
+            <>
+              {/* Mientras se genera el cobro: los dos puntos de la marca
+                  laten. El texto lo lee el lector de pantalla; se ve solo
+                  si la persona pidió reducir el movimiento. */}
+              <span className={styles.puntos} aria-hidden="true">
+                <span />
+                <span />
+              </span>
+              <span className={styles.textoEspera}>Generando tu cobro…</span>
+            </>
+          ) : (
+            textoBoton
+          )}
         </button>
         {aviso && (
           <p className={styles.mensaje} role="alert">

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  ViewTransition,
+  addTransitionType,
+  startTransition,
+  useEffect,
+  useState,
+} from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { pesos } from "../lib/formato";
 import styles from "./PantallaPago.module.css";
@@ -17,6 +23,14 @@ function formatoReloj(segundos) {
   return `${minutos}:${resto}`;
 }
 
+// Al llegar el pago, el boleto se transforma (inspirado en los pases de
+// Apple Wallet): el talón se desprende por la línea punteada y aterriza,
+// inclinado, sobre la foto de la prenda, que toma el lugar del QR. Lo anima
+// el navegador con View Transitions: cada parte lleva un nombre y una clase
+// que solo se activa con el tipo "pagado" (las animaciones están al final
+// de PantallaPago.module.css). Sin soporte, el cambio es directo.
+const AL_PAGAR = (clase) => ({ pagado: clase, default: "none" });
+
 export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   const [restante, setRestante] = useState(() => segundosHasta(cobro.venceEn));
   const [pagado, setPagado] = useState(false);
@@ -25,11 +39,12 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
 
   // Cada segundo recalcula cuánto falta. El return limpia el reloj al salir.
   useEffect(() => {
+    if (pagado) return;
     const intervalo = setInterval(() => {
       setRestante(segundosHasta(cobro.venceEn));
     }, 1000);
     return () => clearInterval(intervalo);
-  }, [cobro.venceEn]);
+  }, [cobro.venceEn, pagado]);
 
   // Mientras espera el pago, pregunta al servidor cada pocos segundos si ya llegó.
   useEffect(() => {
@@ -45,8 +60,13 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
         );
         const datos = await respuesta.json();
         if (activo && datos.pagado) {
-          setPagado(true);
-          onPagado();
+          // El cambio va dentro de una transición con el tipo "pagado":
+          // así se dispara la animación del boleto.
+          startTransition(() => {
+            addTransitionType("pagado");
+            setPagado(true);
+            onPagado();
+          });
         }
       } catch {
         // Un fallo de red no importa: se vuelve a preguntar en unos segundos.
@@ -61,6 +81,14 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   }, [cobro.cobroId, pagado, vencido, onPagado]);
 
   const minutos = Math.ceil(restante / 60);
+
+  // Lo que se anuncia al lector de pantalla cuando cambia el estado.
+  let anuncio = "";
+  if (pagado) {
+    anuncio = `Pago recibido. Apartada. Anticipo de ${pesos(prenda.anticipo)} MXN.`;
+  } else if (vencido) {
+    anuncio = "Tiempo agotado.";
+  }
 
   return (
     <main className={styles.pantalla}>
@@ -82,97 +110,112 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
           <path d="M15 5l-7 7 7 7" />
         </svg>
       </button>
-      <span className={styles.muestra}>Muestra</span>
+      <span className={styles.etiqueta}>Tienda</span>
 
-      <section className={styles.boleto}>
-        <div className={styles.cuerpo}>
-          {pagado ? (
-            <div className={styles.exito}>
-              <svg
-                width="64"
-                height="64"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                aria-hidden="true"
-              >
-                <path d="M4 12.5l5 5L20 6.5" />
-              </svg>
-              <h1 className={styles.monto}>Apartada</h1>
-              <p className={styles.concepto}>
-                {prenda.nombre}, talla {prenda.talla}. Es tuya.
-              </p>
-              <p className={styles.resto}>
-                El resto, {pesos(prenda.precio - prenda.anticipo)}, lo acuerdas con quien vende.
-              </p>
-            </div>
-          ) : (
-            <>
-              <h1 className={styles.monto}>{pesos(prenda.anticipo)}</h1>
-              <p className={styles.concepto}>
-                Anticipo de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
-              </p>
+      <p className={styles.soloLector} role="status">
+        {anuncio}
+      </p>
 
-              {/* role="img" va en el QR mismo: si envolviera al div, el lector de
-                  pantalla no leería el aviso de "Se acabó el tiempo". */}
-              <div className={`${styles.qr} ${vencido ? "" : styles.qrListo}`}>
-                {vencido ? (
-                  <span className={styles.errorTexto}>
-                    Se acabó el tiempo. Vuelve atrás y toca Apartar otra vez.
-                  </span>
-                ) : (
-                  <QRCodeSVG
-                    value={cobro.qrString}
-                    size={216}
-                    level="L"
-                    fgColor="#11120d"
-                    bgColor="#ffffff"
-                    role="img"
-                    aria-label="Código QR de CoDi para pagar el anticipo"
-                  />
-                )}
-              </div>
-            </>
-          )}
-        </div>
+      <section className={`${styles.boleto} ${pagado ? styles.boletoPagado : ""}`}>
+        <ViewTransition name="boleto-cuerpo" update={AL_PAGAR("revela")}>
+          <div className={styles.cuerpo}>
+            {pagado ? (
+              <img className={styles.foto} src={prenda.foto} alt={prenda.nombre} />
+            ) : (
+              <>
+                <h1 className={styles.monto}>{pesos(prenda.anticipo)}</h1>
+                <p className={styles.concepto}>
+                  Anticipo de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
+                </p>
 
-        <div className={styles.talon}>
-          {pagado ? (
-            <span className={styles.tiempo} role="status">
-              Pago recibido
-            </span>
-          ) : (
-            <>
-              {/* El reloj cambia cada segundo: se oculta al lector de pantalla
-                  para que no lo lea sin parar. En su lugar va un texto oculto
-                  con los minutos que quedan. */}
-              <span className={styles.tiempo} aria-hidden="true">
-                {formatoReloj(restante)}
-              </span>
-              {!vencido && (
-                <span className={styles.soloLector}>
-                  {minutos === 1
-                    ? "Queda 1 minuto para pagar."
-                    : `Quedan ${minutos} minutos para pagar.`}
+                {/* role="img" va en el QR mismo: si envolviera al div, el lector de
+                    pantalla no leería el aviso de "Se acabó el tiempo". */}
+                <div className={`${styles.qr} ${vencido ? "" : styles.qrListo}`}>
+                  {vencido ? (
+                    <span className={styles.errorTexto}>
+                      Se acabó el tiempo. Vuelve atrás y toca Apartar otra vez.
+                    </span>
+                  ) : (
+                    <QRCodeSVG
+                      value={cobro.qrString}
+                      size={216}
+                      level="L"
+                      fgColor="#2c363e"
+                      bgColor="#ffffff"
+                      role="img"
+                      aria-label="Código QR de CoDi para pagar el anticipo"
+                    />
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </ViewTransition>
+
+        <ViewTransition name="boleto-talon" update={AL_PAGAR("desprende")}>
+          <div className={styles.talon}>
+            {pagado ? (
+              <>
+                <span className={styles.apartada}>
+                  <svg
+                    width="26"
+                    height="26"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 12.5l5 5L20 6.5" />
+                  </svg>
+                  Apartada
                 </span>
-              )}
-              <span className={styles.suave} role="status">
-                {vencido ? "Tiempo agotado" : "Esperando tu pago"}
-              </span>
-            </>
-          )}
-        </div>
+                <span className={styles.suave}>
+                  Anticipo de {pesos(prenda.anticipo)} MXN
+                </span>
+              </>
+            ) : (
+              <>
+                {/* El reloj cambia cada segundo: se oculta al lector de pantalla
+                    para que no lo lea sin parar. En su lugar va un texto oculto
+                    con los minutos que quedan. */}
+                <span className={styles.tiempo} aria-hidden="true">
+                  {formatoReloj(restante)}
+                </span>
+                {!vencido && (
+                  <span className={styles.soloLector}>
+                    {minutos === 1
+                      ? "Queda 1 minuto para pagar."
+                      : `Quedan ${minutos} minutos para pagar.`}
+                  </span>
+                )}
+                <span className={styles.suave}>
+                  {vencido ? "Tiempo agotado" : "Esperando tu pago"}
+                </span>
+              </>
+            )}
+          </div>
+        </ViewTransition>
       </section>
 
       {pagado ? (
-        <button type="button" className={styles.ver} onClick={onVolver}>
-          Ver la prenda
-        </button>
+        <ViewTransition enter={AL_PAGAR("aparece")}>
+          <div className={styles.final}>
+            <h1 className={styles.esTuya}>Es tuya</h1>
+            <p className={styles.resto}>
+              Los {pesos(prenda.precio - prenda.anticipo)} restantes los acuerdas
+              con quien vende.
+            </p>
+          </div>
+        </ViewTransition>
       ) : (
-        <p className={styles.ayuda}>
-          Abre tu app bancaria, entra a CoDi y escanea el código.
-        </p>
+        <ViewTransition exit={AL_PAGAR("se-va")}>
+          <p className={styles.ayuda}>
+            Abre tu app bancaria, entra a CoDi y escanea el código.
+          </p>
+        </ViewTransition>
       )}
     </main>
   );

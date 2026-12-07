@@ -1,9 +1,30 @@
+/* Pantalla de pago con la identidad de dos puntos (docs/marca.md del sitio
+   de la agencia): como en su dirección «modular», el boleto es una tarjeta
+   blanca sobre fondo niebla. Poppins 500 en titulares, DM Sans en texto. */
+
+/* Con esta pantalla, el fondo de la página es niebla. */
+:global(body):has(.pantalla) {
+  background: #eef1f2;
+}
+
 .pantalla {
+  /* Colores de dos puntos (los mismos tokens de base.css de la agencia). */
+  --ink: #2c363e;
+  --white: #ffffff;
+  --mist: #eef1f2;
+  --muted: #5b656c;
+  --line: #d5dbdf;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   position: relative;
   max-width: 430px;
   min-height: 100dvh;
   margin: 0 auto;
   padding: 92px 24px 32px;
+  background: var(--mist);
+  color: var(--ink);
+  font-family: var(--b), system-ui, sans-serif;
+  font-weight: 400;
 }
 
 .volver {
@@ -15,23 +36,24 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #d8cfbc;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #ffffff;
-  color: #11120d;
+  background: var(--white);
+  color: var(--ink);
   cursor: pointer;
 }
 
-.muestra {
+/* Etiqueta tipo «kicker» de la marca, igual que en la tarjeta. */
+.etiqueta {
   position: absolute;
-  top: 36px;
+  top: 38px;
   right: 24px;
-  font-size: 13px;
-  color: #565449;
-}
-
-.boleto {
-  filter: drop-shadow(0 22px 20px rgba(17, 18, 13, 0.12));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .cuerpo {
@@ -41,12 +63,13 @@
   flex-direction: column;
   align-items: center;
   padding: 32px 0 40px;
-  border: 1px solid #d8cfbc;
+  border: 1px solid var(--line);
   border-bottom: 0;
   border-radius: 24px 24px 0 0;
-  background: #ffffff;
+  background: var(--white);
 }
 
+/* El talón se separa del cuerpo con una línea punteada, como un boleto. */
 .talon {
   position: relative;
   overflow: hidden;
@@ -55,13 +78,13 @@
   align-items: center;
   justify-content: center;
   height: 100px;
-  border: 1px solid #d8cfbc;
-  border-top: 0;
+  border: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
   border-radius: 0 0 24px 24px;
-  background: #ffffff;
+  background: var(--white);
 }
 
-/* Muescas: dos circulos del color del fondo en la union del boleto */
+/* Muescas: dos círculos del color del fondo (niebla) en la unión. */
 .cuerpo::before,
 .cuerpo::after,
 .talon::before,
@@ -70,9 +93,9 @@
   position: absolute;
   width: 28px;
   height: 28px;
-  border: 1px solid #d8cfbc;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: #fffbf4;
+  background: var(--mist);
 }
 
 .cuerpo::before {
@@ -95,17 +118,19 @@
   top: -15px;
 }
 
+/* El monto, en Poppins 500 con el interletraje apretado de los titulares. */
 .monto {
+  font-family: var(--h), system-ui, sans-serif;
   font-size: 60px;
   line-height: 1;
-  font-weight: 800;
-  letter-spacing: -1.5px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
 }
 
 .concepto {
   margin-top: 8px;
   font-size: 14px;
-  color: #565449;
+  color: var(--muted);
 }
 
 .qr {
@@ -114,21 +139,22 @@
   width: 216px;
   height: 216px;
   margin-top: 36px;
-  border: 2px dashed #d8cfbc;
+  border: 2px dashed var(--line);
   border-radius: 12px;
   font-size: 14px;
-  color: #565449;
+  color: var(--muted);
 }
 
+/* El reloj en DM Sans con números de ancho fijo, para que no tiemble. */
 .tiempo {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .suave {
   font-size: 14px;
-  color: #565449;
+  color: var(--muted);
 }
 
 .ayuda {
@@ -137,7 +163,7 @@
   text-align: center;
   font-size: 15px;
   line-height: 1.5;
-  color: #565449;
+  color: var(--muted);
 }
 
 .qrListo {
@@ -164,38 +190,85 @@
   border: 0;
 }
 
-.exito {
-  display: flex;
-  flex-direction: column;
+/* ---------- Estado pagado: el boleto se transforma ----------
+   El cuerpo del boleto pasa a ser la foto de la prenda (3:4, como en la
+   tarjeta) y el talón queda encima de su borde inferior, inclinado, como un
+   boleto recién desprendido. El ancho se calcula con el alto de la pantalla
+   para que todo quepa sin scroll (340px = lo que no es foto). */
+.boletoPagado {
+  width: min(100%, (100dvh - 340px) * 3 / 4);
+  margin: 0 auto;
+}
+
+.boletoPagado .cuerpo {
+  display: block;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--mist);
+}
+
+/* La foto ya no lleva muescas: solo el talón. */
+.boletoPagado .cuerpo::before,
+.boletoPagado .cuerpo::after {
+  display: none;
+}
+
+.foto {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.boletoPagado .talon {
+  z-index: 1;
+  width: 88%;
+  height: 96px;
+  margin: -56px auto 0;
+  border-top: 1px dashed var(--line);
+  border-radius: 0 0 20px 20px;
+  transform: rotate(-3deg);
+  /* Sombra suave en tinta: separa el talón de la foto (la marca solo
+     permite sombras de color tinta). */
+  box-shadow: 0 16px 28px rgba(44, 54, 62, 0.16);
+}
+
+/* «✓ Apartada» en Poppins, el titular del talón. */
+.apartada {
+  display: inline-flex;
   align-items: center;
-  padding: 0 24px;
+  gap: 8px;
+  font-family: var(--h), system-ui, sans-serif;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.final {
+  margin-top: 36px;
   text-align: center;
 }
 
-.exito .monto {
-  margin-top: 16px;
-  font-size: 44px;
-  letter-spacing: -1px;
+.esTuya {
+  font-family: var(--h), system-ui, sans-serif;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
 .resto {
-  margin-top: 20px;
-  font-size: 15px;
+  max-width: 300px;
+  margin: 10px auto 0;
+  font-size: 16px;
   line-height: 1.5;
-  color: #565449;
+  color: var(--muted);
 }
 
-.ver {
-  display: block;
-  width: 100%;
-  height: 56px;
-  margin-top: 32px;
-  border: 0;
-  border-radius: 28px;
-  background: #11120d;
-  color: #fffbf4;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  cursor: pointer;
+.volver:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
