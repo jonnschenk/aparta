@@ -1,4 +1,5 @@
 import { pesos } from "../lib/formato";
+import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./TarjetaPrenda.module.css";
 
 export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) {
@@ -22,8 +23,8 @@ export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) 
   return (
     <main className={styles.pantalla}>
       <header className={styles.encabezado}>
-        <span className={styles.marca}>Aparta</span>
-        <span className={styles.etiqueta}>Muestra</span>
+        <LogoDosPuntos className={styles.logo} />
+        <span className={styles.etiqueta}>Tienda</span>
       </header>
 
       {/* zonaFoto toma el espacio que sobra; el marco 3:4 cabe dentro. */}

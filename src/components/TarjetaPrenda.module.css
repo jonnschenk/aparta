@@ -32,9 +32,9 @@
   color: var(--ink);
   font-family: var(--b), system-ui, sans-serif;
   font-weight: 400;
-  /* Alto que se reserva siempre para el encabezado (~46px) y el bloque de
-     texto con su aire (~270px). La foto usa lo demás. */
-  --reserva: 316px;
+  /* Alto que se reserva siempre para el encabezado (~56px, con el logo) y
+     el bloque de texto con su aire (~270px). La foto usa lo demás. */
+  --reserva: 326px;
   /* Separación entre el encabezado y la foto: 4% del alto de la pantalla,
      entre 16 y 40px. */
   --aire-foto: clamp(16px, 4cqh, 40px);
@@ -49,47 +49,27 @@
 }
 
 .encabezado {
-  padding: 24px 24px 0;
+  align-items: center;
+  padding: 16px 24px 0;
 }
 
-.marca {
-  font-family: var(--h), system-ui, sans-serif;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
+/* Logotipo de dos puntos al tamaño del header de la agencia (59 x 40). Las
+   letras toman el color del texto (tinta). */
+.logo {
+  display: block;
+  flex: none;
+  color: var(--ink);
 }
 
-/* Etiqueta tipo «kicker» de la marca, con su firma: los dos puntos
-   (lima arriba, cian abajo) a la izquierda del texto. */
+/* Etiqueta tipo «kicker» de la marca. Sin la firma de los dos puntos: el
+   logo ya los muestra y no se repiten en la misma vista. */
 .etiqueta {
-  position: relative;
-  padding-left: 13px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.etiqueta::before,
-.etiqueta::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-}
-
-.etiqueta::before {
-  top: calc(50% - 6px);
-  background: var(--lima);
-}
-
-.etiqueta::after {
-  top: calc(50% + 1px);
-  background: var(--cian);
 }
 
 /* Fila de la foto, debajo del encabezado. */
