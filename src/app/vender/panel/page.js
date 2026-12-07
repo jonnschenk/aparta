@@ -34,8 +34,8 @@ async function leerPrendasDe(vendedorId) {
   return data;
 }
 
-// Todo lo que depende de la sesión va aquí, detrás de <Suspense>.
-async function Contenido() {
+// Todo lo que depende de la sesión (y de la URL) va aquí, detrás de <Suspense>.
+async function Contenido({ searchParams }) {
   const vendedor = await obtenerVendedor();
   if (!vendedor) {
     redirect("/vender");
@@ -43,10 +43,37 @@ async function Contenido() {
 
   const prendas = await leerPrendasDe(vendedor.id);
 
+  // ?nueva={id} llega al terminar de publicar. Solo se muestra el aviso si
+  // ese id está entre las prendas de ESTE vendedor.
+  const { nueva } = await searchParams;
+  const recienPublicada =
+    typeof nueva === "string" ? prendas?.find((p) => p.id === nueva) : undefined;
+  const rutaNueva = recienPublicada
+    ? `/p/${encodeURIComponent(recienPublicada.id)}`
+    : "";
+
   return (
     <>
       <h1 className={styles.titulo}>Tus prendas</h1>
       <p className={styles.correo}>{vendedor.correo}</p>
+
+      {recienPublicada && (
+        <div className={styles.nueva} role="status">
+          <p className={styles.subtitulo}>
+            Publicada. Copia su liga y compártela en Instagram.
+          </p>
+          <div className={styles.filaLiga}>
+            <Link href={rutaNueva} className={styles.urlPrenda}>
+              {rutaNueva}
+            </Link>
+            <CopiarLiga ruta={rutaNueva} />
+          </div>
+        </div>
+      )}
+
+      <Link href="/vender/publicar" className={`${styles.boton} ${styles.publicar}`}>
+        Publicar prenda
+      </Link>
 
       {prendas === null ? (
         <p className={`${styles.aviso} ${styles.vacio}`} role="alert">
@@ -103,7 +130,7 @@ async function Contenido() {
   );
 }
 
-export default function Panel() {
+export default function Panel({ searchParams }) {
   return (
     <main className={styles.pantalla}>
       <header className={styles.encabezado}>
@@ -120,7 +147,7 @@ export default function Panel() {
       </header>
 
       <Suspense fallback={<p className={styles.texto}>Cargando tus prendas…</p>}>
-        <Contenido />
+        <Contenido searchParams={searchParams} />
       </Suspense>
     </main>
   );

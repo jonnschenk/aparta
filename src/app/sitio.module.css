@@ -368,3 +368,72 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* ---------- Publicar ---------- */
+
+/* Recuadro 3:4 de la foto (como la tarjeta): se toca para elegir. */
+.zonaFoto {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: min(100%, 240px);
+  aspect-ratio: 3 / 4;
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px dashed var(--line);
+  border-radius: 24px;
+  background: var(--white);
+  text-align: center;
+  cursor: pointer;
+}
+
+.zonaFoto:has(.vistaPrevia) {
+  padding: 0;
+  border-style: solid;
+}
+
+/* Anillo de foco en el recuadro cuando el campo oculto tiene el foco. */
+.soloLector:focus-visible + .zonaFoto {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.vistaPrevia {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dosColumnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.formulario .aviso {
+  margin-top: 8px;
+}
+
+/* Aviso de prenda recién publicada. */
+.nueva {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--white);
+}
+
+.nueva .filaLiga {
+  margin-top: 12px;
+}
+
+.nueva .urlPrenda {
+  color: var(--white);
+  opacity: 0.8;
+}
+
+.publicar {
+  margin-top: 20px;
+}

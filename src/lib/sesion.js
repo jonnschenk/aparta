@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 
 // Cliente de Supabase para la SESIÓN del vendedor (iniciar y cerrar sesión,
 // saber quién es). Usa la clave publishable, no la secreta, y guarda la
@@ -38,6 +39,10 @@ export async function crearClienteSesion() {
 // otro editando su cookie. Regresa { id, correo } o null si no hay sesión.
 export async function obtenerVendedor() {
   const supabase = await crearClienteSesion();
+  // getClaims() mira la hora (Date.now()) para saber si el token venció.
+  // io() le avisa a Next que esto es por petición: al prerenderar se pausa
+  // aquí; en una visita real sigue de inmediato.
+  await io();
   const { data, error } = await supabase.auth.getClaims();
   const claims = data?.claims;
   if (error || !claims?.sub) return null;
