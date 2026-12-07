@@ -1,16 +1,40 @@
+/* Tarjeta de la prenda con la identidad de dos puntos (docs/marca.md del
+   sitio de la agencia): tinta, blanco y niebla; lima y cian solo como
+   acento; Poppins 500 en titulares y DM Sans en texto. */
+
+/* Con la tarjeta en pantalla, el fondo de la página es blanco (la marca no
+   usa el crema de Aparta). :has() mira si la tarjeta está dentro del body. */
+:global(body):has(.pantalla) {
+  background: #ffffff;
+}
+
 /* La pantalla mide exactamente el alto del teléfono: nunca hay scroll.
    container-type deja que la foto se calcule con el alto de la pantalla
    (unidades cqh). */
 .pantalla {
+  /* Colores de dos puntos (los mismos tokens de base.css de la agencia). */
+  --ink: #2c363e;
+  --lima: #c2e900;
+  --cian: #08e7eb;
+  --white: #ffffff;
+  --mist: #eef1f2;
+  --muted: #5b656c;
+  --line: #d5dbdf;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
   max-width: 430px;
   height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
   container-type: size;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--b), system-ui, sans-serif;
+  font-weight: 400;
   /* Alto que se reserva siempre para el encabezado (~46px) y el bloque de
-     texto con su aire (~260px). La foto usa lo demás. */
-  --reserva: 304px;
+     texto con su aire (~270px). La foto usa lo demás. */
+  --reserva: 316px;
   /* Separación entre el encabezado y la foto: 4% del alto de la pantalla,
      entre 16 y 40px. */
   --aire-foto: clamp(16px, 4cqh, 40px);
@@ -29,13 +53,43 @@
 }
 
 .marca {
+  font-family: var(--h), system-ui, sans-serif;
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
-.suave {
-  font-size: 13px;
-  color: #565449;
+/* Etiqueta tipo «kicker» de la marca, con su firma: los dos puntos
+   (lima arriba, cian abajo) a la izquierda del texto. */
+.etiqueta {
+  position: relative;
+  padding-left: 13px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.etiqueta::before,
+.etiqueta::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.etiqueta::before {
+  top: calc(50% - 6px);
+  background: var(--lima);
+}
+
+.etiqueta::after {
+  top: calc(50% + 1px);
+  background: var(--cian);
 }
 
 /* Fila de la foto, debajo del encabezado. */
@@ -48,14 +102,15 @@
 
 /* Marco fijo 3:4 (como las fotos verticales del iPhone). Su ancho es el
    menor entre "todo el ancho" y "lo que permite el alto que queda después
-   de la reserva y del aire de arriba" (alto x 3/4). La foto se adapta al marco, no al revés. */
+   de la reserva y del aire de arriba" (alto x 3/4). La foto se adapta al
+   marco, no al revés. Radio de 24px, como las tarjetas de la agencia. */
 .marco {
   width: min(100%, (100cqh - var(--reserva) - var(--aire-foto)) * 3 / 4);
   aspect-ratio: 3 / 4;
-  border: 1px solid #d8cfbc;
-  border-radius: 20px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
   overflow: hidden;
-  background: #e3e4df;
+  background: var(--mist);
 }
 
 .foto {
@@ -75,54 +130,107 @@
   padding: 12px 24px;
 }
 
+/* Nombre y precio: Poppins 500 con interletraje apretado, como los
+   titulares de la marca. */
 .titulo {
-  font-size: 24px;
-  font-weight: 700;
+  font-family: var(--h), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.15; /* Poppins trae un interlineado muy abierto */
+  letter-spacing: -0.03em;
 }
 
 .talla {
   margin-top: 4px;
   font-size: 15px;
-  color: #565449;
+  color: var(--muted);
 }
 
+/* Botón primario de la marca: lima con texto en tinta (sobre lima, el texto
+   siempre va en tinta), en cápsula y con rebote al tocarlo. */
 .boton {
   width: 100%;
   height: 56px;
   margin-top: 20px;
   border: 0;
-  border-radius: 28px;
-  background: #11120d;
-  color: #fffbf4;
+  border-radius: 999px;
+  background: var(--lima);
+  color: var(--ink);
   font: inherit;
   font-size: 17px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+  transition: transform 0.35s var(--spring);
+}
+
+.boton:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* El crecimiento al pasar el cursor, solo con mouse (en el celular no hay). */
+@media (hover: hover) and (pointer: fine) {
+  .boton:hover {
+    transform: scale(1.03);
+  }
 }
 
 .boton:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
+}
+
+/* Desactivado (apartada o generando el cobro): niebla con texto secundario,
+   sin transparencias, para que siga pasando contraste (5.25:1). */
+.boton:disabled {
+  background: var(--mist);
+  color: var(--muted);
+  cursor: not-allowed;
+  transform: none;
 }
 
 .nota {
   margin-top: 14px;
   text-align: center;
   font-size: 13px;
-  color: #565449;
-}
-.boton:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+  color: var(--muted);
 }
 
-.boton:disabled:active {
-  transform: none;
-}
-
+/* Aviso: la marca no tiene rojo. Como en el formulario de la agencia, el
+   aviso lleva un punto en tinta con «!», así no depende solo del color. */
 .mensaje {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px;
   margin-top: 12px;
-  text-align: center;
   font-size: 14px;
   line-height: 1.4;
-  color: #9b2c1f;
+  color: var(--ink);
+  text-align: left;
+}
+
+.mensaje::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateY(2px);
+}
+
+/* Sin movimiento si la persona lo pidió en su sistema. */
+@media (prefers-reduced-motion: reduce) {
+  .boton,
+  .boton:hover,
+  .boton:active {
+    transition: none;
+    transform: none;
+  }
 }

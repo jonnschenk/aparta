@@ -23,7 +23,7 @@ export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) 
     <main className={styles.pantalla}>
       <header className={styles.encabezado}>
         <span className={styles.marca}>Aparta</span>
-        <span className={styles.suave}>Muestra</span>
+        <span className={styles.etiqueta}>Muestra</span>
       </header>
 
       {/* zonaFoto toma el espacio que sobra; el marco 3:4 cabe dentro. */}
