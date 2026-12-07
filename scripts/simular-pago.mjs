@@ -3,12 +3,14 @@
 //
 // Uso:  node --env-file=.env.local scripts/simular-pago.mjs
 //       node --env-file=.env.local scripts/simular-pago.mjs 0.001   (monto distinto)
+//       PRENDA_ID=otra-prenda node --env-file=.env.local scripts/simular-pago.mjs
 import { Webhook } from "standardwebhooks";
 
 const secreto = process.env.PEY_WEBHOOK_SECRET;
 const urlSupabase = process.env.SUPABASE_URL;
 const claveSupabase = process.env.SUPABASE_SECRET_KEY;
 const urlWebhook = process.env.URL_WEBHOOK ?? "http://localhost:3000/api/webhook";
+const prendaId = process.env.PRENDA_ID ?? "camiseta-negra";
 
 if (!secreto || !urlSupabase || !claveSupabase) {
   console.error("Faltan PEY_WEBHOOK_SECRET, SUPABASE_URL o SUPABASE_SECRET_KEY.");
@@ -17,16 +19,16 @@ if (!secreto || !urlSupabase || !claveSupabase) {
 
 // 1) ¿Qué cobro tiene ahora la prenda?
 const consulta = await fetch(
-  `${urlSupabase}/rest/v1/prendas?id=eq.camiseta-negra&select=cobro_id,anticipo,estado`,
+  `${urlSupabase}/rest/v1/prendas?id=eq.${encodeURIComponent(prendaId)}&select=cobro_id,anticipo,estado`,
   { headers: { apikey: claveSupabase } }
 );
 const [prenda] = await consulta.json();
 
 if (!prenda?.cobro_id) {
-  console.error("La prenda no tiene un cobro vigente. Toca Apartar primero.");
+  console.error(`La prenda "${prendaId}" no existe o no tiene un cobro vigente. Toca Apartar primero.`);
   process.exit(1);
 }
-console.log("Prenda:", prenda.estado, "| cobro:", prenda.cobro_id);
+console.log("Prenda:", prendaId, "|", prenda.estado, "| cobro:", prenda.cobro_id);
 
 // 2) Armar el aviso, firmarlo con tu secreto y enviarlo.
 const monto = process.argv[2] ? Number(process.argv[2]) : Number(prenda.anticipo);

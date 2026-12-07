@@ -1,66 +1,36 @@
-import { Suspense } from "react";
-import { connection } from "next/server";
-import Aparta from "../components/Aparta";
-import { obtenerSupabase } from "../lib/supabase";
+import Link from "next/link";
+import styles from "./sitio.module.css";
 
-const PRENDA_ID = "camiseta-negra";
-
-async function leerPrenda() {
-  try {
-    const { data, error } = await obtenerSupabase()
-      .from("prendas")
-      .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta")
-      .eq("id", PRENDA_ID)
-      .maybeSingle();
-
-    if (error || !data) return null;
-
-    // Un bloqueo que ya vencio cuenta como disponible.
-    const vencida =
-      data.estado === "bloqueada" &&
-      data.bloqueada_hasta &&
-      new Date(data.bloqueada_hasta) < new Date();
-
-    return {
-      id: data.id,
-      nombre: data.nombre,
-      talla: data.talla,
-      precio: Number(data.precio),
-      anticipo: Number(data.anticipo),
-      foto: data.foto,
-      estado: vencida ? "disponible" : data.estado,
-    };
-  } catch {
-    return null;
-  }
-}
-
-// La prenda cambia (bloqueada, apartada...), así que se lee en cada visita.
-async function PrendaEnVivo() {
-  await connection();
-  const prenda = await leerPrenda();
-
-  if (!prenda) {
-    return (
-      <main style={{ padding: 24 }}>
-        <p>No pude cargar la prenda. Intenta de nuevo en un momento.</p>
-      </main>
-    );
-  }
-
-  return <Aparta prenda={prenda} />;
-}
-
+// El inicio de Aparta. No lee nada de la base ni de la sesión, así que es
+// totalmente estático: se arma una vez al compilar y carga al instante.
 export default function Inicio() {
   return (
-    <Suspense
-      fallback={
-        <main style={{ padding: 24 }}>
-          <p>Cargando…</p>
-        </main>
-      }
-    >
-      <PrendaEnVivo />
-    </Suspense>
+    <main className={styles.pantalla}>
+      <header className={styles.encabezado}>
+        <span className={styles.marca}>Aparta</span>
+      </header>
+
+      <h1 className={styles.titulo}>Aparta: se aparta cuando se paga.</h1>
+      <ol className={styles.pasos}>
+        <li className={styles.paso}>
+          El vendedor publica su prenda y comparte su liga.
+        </li>
+        <li className={styles.paso}>
+          El comprador la aparta y paga el anticipo con CoDi.
+        </li>
+        <li className={styles.paso}>
+          La pieza queda apartada solo cuando el pago llega.
+        </li>
+      </ol>
+
+      <div className={styles.acciones}>
+        <Link href="/vender" className={styles.boton}>
+          Soy vendedor
+        </Link>
+        <Link href="/p/camiseta-negra" className={styles.liga}>
+          Ver prenda de ejemplo
+        </Link>
+      </div>
+    </main>
   );
 }
