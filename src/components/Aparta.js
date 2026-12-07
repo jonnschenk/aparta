@@ -71,6 +71,12 @@ export default function Aparta({ prenda }) {
       });
       const datos = await respuesta.json().catch(() => null);
 
+      // Demasiados intentos seguidos: no es que la prenda esté ocupada,
+      // así que no la marcamos como ocupada.
+      if (respuesta.status === 429) {
+        setMensaje("Hiciste muchos intentos seguidos. Espera unos minutos y vuelve a intentar.");
+        return;
+      }
       if (respuesta.status === 409) {
         setOcupada(true);
         setMensaje("Alguien más la está apartando. Prueba de nuevo en unos minutos.");

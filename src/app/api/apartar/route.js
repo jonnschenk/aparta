@@ -7,6 +7,23 @@ const PEY_QR_URL = "https://api.pey.mx/codi/qr";
 // segundos después del bloqueo y algunos pagos avisan con retraso).
 const SEGUNDOS_DEL_QR = 10 * 60; // Pey exige mínimo 360
 const MINUTOS_DE_BLOQUEO = 12;
+// Límite de intentos por conexión: cada intento bloquea la prenda y puede
+// crear un cobro real, así que una misma IP solo puede intentar 5 veces cada
+// 10 minutos. Cuentan todos los intentos, también los que terminan en 409.
+const MAX_INTENTOS = 5;
+const VENTANA_MINUTOS = 10;
+
+// La IP de quien llama. En Vercel, x-forwarded-for lo pone Vercel mismo (no
+// el navegador), y el primer valor de la lista es la IP real del visitante.
+// Si no viene, probamos x-real-ip; si tampoco, todos cuentan como una sola.
+function obtenerIp(request) {
+  const reenviada = request.headers.get("x-forwarded-for");
+  if (reenviada) {
+    const primera = reenviada.split(",")[0].trim();
+    if (primera) return primera;
+  }
+  return request.headers.get("x-real-ip") ?? "desconocida";
+}
 
 // Si algo falla despues de bloquear, devolvemos la prenda a "disponible".
 // Solo si el bloqueo sigue siendo NUESTRO (mismo bloqueo_id): asi nunca
@@ -40,6 +57,26 @@ export async function POST(request) {
     return NextResponse.json(
       { error: "Falta configurar Supabase" },
       { status: 500 }
+    );
+  }
+
+  // 0) ¿Esta conexión ya hizo demasiados intentos? La base lo cuenta y, si
+  //    aún puede, anota este intento, todo en una sola operación.
+  const { data: permitido, error: errorLimite } = await supabase.rpc(
+    "permitir_intento",
+    { p_ip: obtenerIp(request), p_max: MAX_INTENTOS, p_minutos: VENTANA_MINUTOS }
+  );
+  if (errorLimite) {
+    console.error("permitir_intento falló:", errorLimite.message);
+    return NextResponse.json(
+      { error: "No pude revisar el límite de intentos" },
+      { status: 500 }
+    );
+  }
+  if (permitido === false) {
+    return NextResponse.json(
+      { error: "Demasiados intentos. Espera unos minutos." },
+      { status: 429, headers: { "Retry-After": String(VENTANA_MINUTOS * 60) } }
     );
   }
 
