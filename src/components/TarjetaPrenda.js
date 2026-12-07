@@ -26,8 +26,11 @@ export default function TarjetaPrenda({ prenda, onApartar, cargando, mensaje }) 
         <span className={styles.suave}>Muestra</span>
       </header>
 
-      <div className={styles.marco}>
-        <img className={styles.foto} src={prenda.foto} alt={prenda.nombre} />
+      {/* zonaFoto toma el espacio que sobra; el marco 3:4 cabe dentro. */}
+      <div className={styles.zonaFoto}>
+        <div className={styles.marco}>
+          <img className={styles.foto} src={prenda.foto} alt={prenda.nombre} />
+        </div>
       </div>
 
       <section className={styles.detalle}>

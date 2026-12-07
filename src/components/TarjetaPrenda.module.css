@@ -1,9 +1,19 @@
+/* La pantalla mide exactamente el alto del teléfono: nunca hay scroll.
+   container-type deja que la foto se calcule con el alto de la pantalla
+   (unidades cqh). */
 .pantalla {
   max-width: 430px;
-  min-height: 100dvh;
+  height: 100dvh;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
+  container-type: size;
+  /* Alto que se reserva siempre para el encabezado (~46px) y el bloque de
+     texto con su aire (~260px). La foto usa lo demás. */
+  --reserva: 304px;
+  /* Separación entre el encabezado y la foto: 4% del alto de la pantalla,
+     entre 16 y 40px. */
+  --aire-foto: clamp(16px, 4cqh, 40px);
 }
 
 .encabezado,
@@ -28,9 +38,20 @@
   color: #565449;
 }
 
+/* Fila de la foto, debajo del encabezado. */
+.zonaFoto {
+  flex: none;
+  margin: var(--aire-foto) 24px 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Marco fijo 3:4 (como las fotos verticales del iPhone). Su ancho es el
+   menor entre "todo el ancho" y "lo que permite el alto que queda después
+   de la reserva y del aire de arriba" (alto x 3/4). La foto se adapta al marco, no al revés. */
 .marco {
-  margin: 16px 24px 0;
-  aspect-ratio: 342 / 540;
+  width: min(100%, (100cqh - var(--reserva) - var(--aire-foto)) * 3 / 4);
+  aspect-ratio: 3 / 4;
   border: 1px solid #d8cfbc;
   border-radius: 20px;
   overflow: hidden;
@@ -44,9 +65,14 @@
   object-fit: cover;
 }
 
+/* Todo el espacio entre el final de la foto y el final de la pantalla.
+   justify-content: center pone el bloque de texto justo a la mitad. */
 .detalle {
-  margin-top: auto;
-  padding: 20px 24px 28px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 24px;
 }
 
 .titulo {

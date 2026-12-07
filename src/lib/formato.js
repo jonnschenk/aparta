@@ -1,11 +1,10 @@
-// Muestra un monto en pesos: 400 -> "$400", 0.01 -> "$0.01".
+// Muestra un monto en pesos, siempre con centavos: 400 -> "$400.00",
+// 0.01 -> "$0.01", 1500 -> "$1,500.00".
 export function pesos(monto) {
-  const numero = Number(monto);
-  const decimales = Number.isInteger(numero) ? 0 : 2;
-  return numero.toLocaleString("es-MX", {
+  return Number(monto).toLocaleString("es-MX", {
     style: "currency",
     currency: "MXN",
-    minimumFractionDigits: decimales,
-    maximumFractionDigits: decimales,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   });
 }
