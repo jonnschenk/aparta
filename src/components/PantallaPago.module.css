@@ -194,10 +194,11 @@
    El cuerpo del boleto pasa a ser la foto de la prenda (3:4, como en la
    tarjeta) y el talón queda encima de su borde inferior, inclinado, como un
    boleto recién desprendido. El ancho se calcula con el alto de la pantalla
-   para que todo quepa sin scroll (340px = lo que no es foto). */
+   para que todo quepa sin scroll (364px = lo que no es foto, con los 24px
+   que baja el contenido). */
 .boletoPagado {
-  width: min(100%, (100dvh - 340px) * 3 / 4);
-  margin: 0 auto;
+  width: min(100%, (100dvh - 364px) * 3 / 4);
+  margin: 24px auto 0;
 }
 
 .boletoPagado .cuerpo {

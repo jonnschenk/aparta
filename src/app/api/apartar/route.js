@@ -144,7 +144,6 @@ export async function POST(request) {
   return NextResponse.json({
     cobroId: datos.id,
     qrString: datos.qrString,
-    bloqueadaHasta: prenda.bloqueada_hasta,
     // El reloj de la pantalla muestra lo que dura el QR, no el bloqueo.
     segundosRestantes: SEGUNDOS_DEL_QR,
   });

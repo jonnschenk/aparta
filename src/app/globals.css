@@ -5,10 +5,11 @@
 }
 
 body {
-  background: #fffbf4;
-  color: #11120d;
-  font-weight: 500;
+  background: #ffffff;
+  color: #2c363e;
+  font-family: var(--b), system-ui, sans-serif;
 }
+
 /* ---------- Paso entre la tarjeta y el pago (View Transitions) ----------
    Aparta.js marca cada cambio con un tipo: "nav-forward" (hacia el pago) o
    "nav-back" (de regreso). La pantalla que sale se va 60px hacia un lado

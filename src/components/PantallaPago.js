@@ -27,8 +27,8 @@ function formatoReloj(segundos) {
 // Apple Wallet): el talón se desprende por la línea punteada y aterriza,
 // inclinado, sobre la foto de la prenda, que toma el lugar del QR. Lo anima
 // el navegador con View Transitions: cada parte lleva un nombre y una clase
-// que solo se activa con el tipo "pagado" (las animaciones están al final
-// de PantallaPago.module.css). Sin soporte, el cambio es directo.
+// que solo se activa con el tipo "pagado" (las animaciones están en
+// globals.css). Sin soporte, el cambio es directo.
 const AL_PAGAR = (clase) => ({ pagado: clase, default: "none" });
 
 export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
@@ -116,7 +116,7 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
         {anuncio}
       </p>
 
-      <section className={`${styles.boleto} ${pagado ? styles.boletoPagado : ""}`}>
+      <section className={pagado ? styles.boletoPagado : undefined}>
         <ViewTransition name="boleto-cuerpo" update={AL_PAGAR("revela")}>
           <div className={styles.cuerpo}>
             {pagado ? (
