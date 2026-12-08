@@ -3,31 +3,42 @@ import { notFound } from "next/navigation";
 import Aparta from "../../../components/Aparta";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { estadoVigente } from "../../../lib/prendas";
+import { leerTienda } from "../../../lib/tiendas";
 
 // La página pública de UNA prenda: /p/camiseta-negra, /p/otra-prenda...
 // Es la que el vendedor comparte y donde el comprador aparta.
 
-// Regresa la prenda, undefined si no existe, o null si falló la consulta.
+// Regresa { prenda, tienda }, undefined si la prenda no existe, o null si
+// falló la consulta. La tienda es { nombre, instagram } o null.
 async function leerPrenda(id) {
   if (!id || id.length > 100) return undefined;
   try {
     const { data, error } = await obtenerSupabase()
       .from("prendas")
-      .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta")
+      .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, vendedor_id")
       .eq("id", id)
       .maybeSingle();
 
     if (error) return null;
     if (!data) return undefined;
 
+    // La tienda del vendedor de ESTA prenda. Si no tiene o si falla la
+    // consulta, la página igual se muestra (con «Tienda» genérico).
+    const tienda = await leerTienda(data.vendedor_id);
+
+    // Al navegador solo va lo que la tarjeta muestra: ni vendedor_id ni
+    // cobro_id salen de aquí.
     return {
-      id: data.id,
-      nombre: data.nombre,
-      talla: data.talla,
-      precio: Number(data.precio),
-      anticipo: Number(data.anticipo),
-      foto: data.foto,
-      estado: estadoVigente(data),
+      prenda: {
+        id: data.id,
+        nombre: data.nombre,
+        talla: data.talla,
+        precio: Number(data.precio),
+        anticipo: Number(data.anticipo),
+        foto: data.foto,
+        estado: estadoVigente(data),
+      },
+      tienda: tienda ? { nombre: tienda.nombre, instagram: tienda.instagram ?? null } : null,
     };
   } catch {
     return null;
@@ -38,12 +49,12 @@ async function leerPrenda(id) {
 // se lee en cada visita, detrás de <Suspense>.
 async function PrendaEnVivo({ params }) {
   const { id } = await params;
-  const prenda = await leerPrenda(id);
+  const resultado = await leerPrenda(id);
 
-  if (prenda === undefined) {
+  if (resultado === undefined) {
     notFound();
   }
-  if (prenda === null) {
+  if (resultado === null) {
     return (
       <main style={{ padding: 24 }}>
         <p>No pude cargar la prenda. Intenta de nuevo en un momento.</p>
@@ -51,7 +62,7 @@ async function PrendaEnVivo({ params }) {
     );
   }
 
-  return <Aparta prenda={prenda} />;
+  return <Aparta prenda={resultado.prenda} tienda={resultado.tienda} />;
 }
 
 export default function PaginaPrenda({ params }) {
