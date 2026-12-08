@@ -39,6 +39,7 @@ const { data, error } = await supabase.auth.admin.createUser({
 if (!error) {
   console.log("Cuenta demo creada:", correo);
   console.log("Id del usuario:", data.user.id);
+  console.log("Ponlo en DEMO_VENDEDOR_ID (en .env.local y en Vercel).");
   process.exit(0);
 }
 
@@ -61,6 +62,7 @@ if (error.code === "email_exists" || error.code === "user_already_exists") {
     const usuario = lista.users.find((u) => u.email?.toLowerCase() === correo);
     if (usuario) {
       console.log("Id del usuario:", usuario.id);
+      console.log("Ponlo en DEMO_VENDEDOR_ID (en .env.local y en Vercel).");
       if (!cambiarClave) {
         console.log("No cambié su contraseña. Para ponerle la de .env.local, agrega --cambiar-clave");
         process.exit(0);

@@ -4,12 +4,14 @@ import Aparta from "../../../components/Aparta";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { estadoVigente } from "../../../lib/prendas";
 import { leerTienda } from "../../../lib/tiendas";
+import { esPrendaDeDemo } from "../../../lib/demo";
 
 // La página pública de UNA prenda: /p/camiseta-negra, /p/otra-prenda...
 // Es la que el vendedor comparte y donde el comprador aparta.
 
-// Regresa { prenda, tienda }, undefined si la prenda no existe, o null si
-// falló la consulta. La tienda es { nombre, instagram } o null.
+// Regresa { prenda, tienda, logoDosPuntos }, undefined si la prenda no
+// existe, o null si falló la consulta. La tienda es { nombre, instagram } o
+// null; logoDosPuntos es true solo si la prenda es de la cuenta demo.
 async function leerPrenda(id) {
   if (!id || id.length > 100) return undefined;
   try {
@@ -39,6 +41,8 @@ async function leerPrenda(id) {
         estado: estadoVigente(data),
       },
       tienda: tienda ? { nombre: tienda.nombre, instagram: tienda.instagram ?? null } : null,
+      // Se decide aquí, en el servidor; al navegador solo llega true/false.
+      logoDosPuntos: esPrendaDeDemo(data.vendedor_id),
     };
   } catch {
     return null;
@@ -62,7 +66,13 @@ async function PrendaEnVivo({ params }) {
     );
   }
 
-  return <Aparta prenda={resultado.prenda} tienda={resultado.tienda} />;
+  return (
+    <Aparta
+      prenda={resultado.prenda}
+      tienda={resultado.tienda}
+      logoDosPuntos={resultado.logoDosPuntos}
+    />
+  );
 }
 
 export default function PaginaPrenda({ params }) {

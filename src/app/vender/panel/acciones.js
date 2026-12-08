@@ -25,6 +25,15 @@ export async function guardarTienda(_estadoAnterior, formData) {
     nombre: String(formData.get("nombre") ?? "").slice(0, 100),
     instagram: String(formData.get("instagram") ?? "").slice(0, 100),
   };
+
+  // La cuenta demo es compartida: nadie puede cambiarle la tienda, aunque
+  // llame esta acción a mano sin pasar por el panel.
+  if (esVendedorDemo(vendedor)) {
+    return {
+      errores: { general: "La cuenta de demostración no puede cambiar su tienda." },
+      textos,
+    };
+  }
   const { valores, errores } = validarTienda(textos);
   if (Object.keys(errores).length > 0) {
     return { errores, textos };
