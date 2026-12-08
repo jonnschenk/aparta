@@ -70,8 +70,9 @@ async function Contenido({ searchParams }) {
   const textoAviso = typeof aviso === "string" ? AVISOS[aviso] : undefined;
 
   // Sin tienda todavía: primero se le pone nombre. No se puede publicar
-  // hasta tenerla (y /vender/publicar también lo revisa).
-  if (tienda === undefined) {
+  // hasta tenerla (y /vender/publicar también lo revisa). La cuenta demo
+  // nunca ve este formulario: su tienda se crea desde Supabase.
+  if (tienda === undefined && !demo) {
     return (
       <>
         <h1 className={styles.titulo}>Tu tienda</h1>
@@ -93,15 +94,23 @@ async function Contenido({ searchParams }) {
         <p className={`${styles.aviso} ${styles.tienda}`} role="alert">
           No pude cargar tu tienda. Intenta de nuevo en un momento.
         </p>
-      ) : editar === "1" ? (
+      ) : tienda === undefined ? (
+        // Solo llega aquí la cuenta demo sin tienda.
+        <p className={`${styles.texto} ${styles.tienda}`}>
+          La cuenta de demostración aún no tiene tienda.
+        </p>
+      ) : editar === "1" && !demo ? (
         <FormularioTienda tienda={tienda} editando />
       ) : (
         <div className={styles.tienda}>
           <div className={styles.filaPrenda}>
             <h2 className={styles.subtitulo}>{tienda.nombre}</h2>
-            <Link href="/vender/panel?editar=1" className={styles.liga}>
-              Editar
-            </Link>
+            {/* La cuenta demo no puede cambiar su tienda. */}
+            {!demo && (
+              <Link href="/vender/panel?editar=1" className={styles.liga}>
+                Editar
+              </Link>
+            )}
           </div>
           {tienda.instagram && (
             <p className={styles.datos}>@{tienda.instagram}</p>
