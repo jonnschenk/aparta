@@ -6,6 +6,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { crearClienteSesion } from "../../lib/sesion";
+import { hayCuentaDemo } from "../../lib/demo";
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -44,6 +45,30 @@ export async function enviarLiga(_estadoAnterior, formData) {
   }
 
   return { estado: "enviado", correo };
+}
+
+// Entra a la cuenta de demostración, sin correo. El correo y la contraseña
+// se leen AQUÍ, en el servidor; el botón no manda nada (el formulario no
+// tiene campos), así que la contraseña nunca pasa por el navegador.
+export async function entrarDemo() {
+  if (!hayCuentaDemo()) {
+    redirect("/vender?error=demo");
+  }
+
+  const supabase = await crearClienteSesion();
+  const { error } = await supabase.auth.signInWithPassword({
+    email: process.env.DEMO_VENDEDOR_CORREO.trim(),
+    password: process.env.DEMO_VENDEDOR_CLAVE,
+  });
+
+  if (error) {
+    console.error("signInWithPassword (demo) falló:", error.status, error.code);
+    redirect("/vender?error=demo");
+  }
+
+  // La sesión ya quedó guardada en las cookies (crearClienteSesion las
+  // escribe; en un server action sí se puede).
+  redirect("/vender/panel");
 }
 
 // Cierra la sesión (borra las cookies) y regresa a la entrada.

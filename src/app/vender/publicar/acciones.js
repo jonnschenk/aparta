@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { obtenerVendedor } from "../../../lib/sesion";
+import { leerTienda } from "../../../lib/tiendas";
 import { validarPrenda } from "../../../lib/validarPrenda";
 
 const BUCKET = "fotos";
@@ -43,6 +44,11 @@ export async function publicarPrenda(_estadoAnterior, formData) {
   const vendedor = await obtenerVendedor();
   if (!vendedor) {
     redirect("/vender");
+  }
+  // Sin tienda no se publica (la página ya lo revisa; esto cubre a quien
+  // llame la acción a mano).
+  if (!(await leerTienda(vendedor.id))) {
+    redirect("/vender/panel");
   }
 
   // 2) Validar todo otra vez aquí: el navegador ya lo revisó, pero alguien

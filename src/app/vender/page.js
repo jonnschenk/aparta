@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import FormularioLiga from "../../components/FormularioLiga";
 import { obtenerVendedor } from "../../lib/sesion";
+import { hayCuentaDemo } from "../../lib/demo";
+import { entrarDemo } from "./acciones";
 import styles from "../sitio.module.css";
 
 export const metadata = { title: "Entrar · Aparta" };
@@ -11,6 +13,7 @@ export const metadata = { title: "Entrar · Aparta" };
 // poner un texto cualquiera en ?error= y que la página lo muestre.
 const AVISOS = {
   liga: "La liga no sirvió o ya venció. Pide una nueva.",
+  demo: "No pude entrar a la cuenta de demostración. Intenta otra vez.",
 };
 
 // Esta parte lee las cookies (¿hay sesión?) y la URL, así que se resuelve en
@@ -20,7 +23,21 @@ async function Entrada({ searchParams }) {
     redirect("/vender/panel");
   }
   const { error } = await searchParams;
-  return <FormularioLiga errorInicial={AVISOS[error] ?? ""} />;
+  return (
+    <>
+      <FormularioLiga errorInicial={AVISOS[error] ?? ""} />
+      {/* Solo si el servidor tiene la cuenta demo configurada. El botón no
+          lleva datos: el server action lee el correo y la contraseña de
+          las variables del servidor. */}
+      {hayCuentaDemo() && (
+        <form action={entrarDemo} className={styles.entradaDemo}>
+          <button type="submit" className={styles.botonSecundario}>
+            Entrar a la cuenta de demostración
+          </button>
+        </form>
+      )}
+    </>
+  );
 }
 
 export default function Vender({ searchParams }) {
