@@ -2,8 +2,15 @@ import { pesos } from "../lib/formato";
 import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./TarjetaPrenda.module.css";
 
+// Atajo para la tienda de demostración: si la tienda se llama «dos puntos»
+// (sin importar mayúsculas), se muestra su logotipo en lugar del texto.
+function esDosPuntos(tienda) {
+  return tienda?.nombre?.trim().toLowerCase() === "dos puntos";
+}
+
 export default function TarjetaPrenda({
   prenda,
+  tienda = null,
   onApartar,
   cargando,
   mensaje,
@@ -29,7 +36,17 @@ export default function TarjetaPrenda({
       className={`${styles.pantalla} ${animarEntrada ? styles.entrada : ""}`}
     >
       <header className={styles.encabezado}>
-        <LogoDosPuntos className={styles.logo} />
+        {esDosPuntos(tienda) ? (
+          <LogoDosPuntos className={styles.logo} />
+        ) : (
+          // Mismo alto que el logo (40px) para que la foto no se mueva.
+          <div className={styles.tienda}>
+            <p className={styles.nombreTienda}>{tienda?.nombre || "Tienda"}</p>
+            {tienda?.instagram && (
+              <p className={styles.instagram}>@{tienda.instagram}</p>
+            )}
+          </div>
+        )}
         <span className={styles.etiqueta}>Tienda</span>
       </header>
 

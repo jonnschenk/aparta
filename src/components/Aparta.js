@@ -20,7 +20,7 @@ const DESLIZAR = {
   default: "none",
 };
 
-export default function Aparta({ prenda }) {
+export default function Aparta({ prenda, tienda = null }) {
   const [vista, setVista] = useState("prenda");
   const [cobro, setCobro] = useState(null);
   const [cargando, setCargando] = useState(false);
@@ -124,6 +124,7 @@ export default function Aparta({ prenda }) {
     <ViewTransition key="prenda" {...DESLIZAR}>
       <TarjetaPrenda
         prenda={prendaVisible}
+        tienda={tienda}
         onApartar={apartar}
         cargando={cargando}
         mensaje={mensaje}
