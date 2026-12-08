@@ -2,11 +2,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import CopiarLiga from "../../../components/CopiarLiga";
+import FormularioTienda from "../../../components/FormularioTienda";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { obtenerVendedor } from "../../../lib/sesion";
 import { estadoVigente } from "../../../lib/prendas";
+import { leerTienda } from "../../../lib/tiendas";
+import { esVendedorDemo } from "../../../lib/demo";
 import { pesos } from "../../../lib/formato";
 import { salir } from "../acciones";
+import { reiniciarDemo, simularPago } from "./acciones";
 import styles from "../../sitio.module.css";
 
 export const metadata = { title: "Tu panel · Aparta" };
@@ -17,6 +21,12 @@ const NOMBRE_ESTADO = {
   apartada: "Apartada",
 };
 
+// Los únicos avisos que el panel sabe mostrar desde la URL (?aviso=...).
+const AVISOS = {
+  pago: "No pude simular el pago. Puede que el cobro ya venció o ya estaba pagado.",
+  reinicio: "No pude reiniciar la demo. Intenta otra vez.",
+};
+
 // Las prendas de UN vendedor. El id sale de la sesión verificada en el
 // servidor (obtenerVendedor), nunca de algo que mande el navegador. Se usa
 // el cliente con clave secreta porque la tabla prendas no tiene políticas
@@ -24,7 +34,7 @@ const NOMBRE_ESTADO = {
 async function leerPrendasDe(vendedorId) {
   const { data, error } = await obtenerSupabase()
     .from("prendas")
-    .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta")
+    .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, cobro_id")
     .eq("vendedor_id", vendedorId)
     .order("nombre");
   if (error) {
@@ -41,21 +51,84 @@ async function Contenido({ searchParams }) {
     redirect("/vender");
   }
 
-  const prendas = await leerPrendasDe(vendedor.id);
+  // La tienda y las prendas se piden a la vez (no una después de la otra).
+  const [tienda, prendas] = await Promise.all([
+    leerTienda(vendedor.id),
+    leerPrendasDe(vendedor.id),
+  ]);
+  const demo = esVendedorDemo(vendedor);
+
+  const { nueva, editar, aviso } = await searchParams;
 
   // ?nueva={id} llega al terminar de publicar. Solo se muestra el aviso si
   // ese id está entre las prendas de ESTE vendedor.
-  const { nueva } = await searchParams;
   const recienPublicada =
     typeof nueva === "string" ? prendas?.find((p) => p.id === nueva) : undefined;
   const rutaNueva = recienPublicada
     ? `/p/${encodeURIComponent(recienPublicada.id)}`
     : "";
+  const textoAviso = typeof aviso === "string" ? AVISOS[aviso] : undefined;
+
+  // Sin tienda todavía: primero se le pone nombre. No se puede publicar
+  // hasta tenerla (y /vender/publicar también lo revisa).
+  if (tienda === undefined) {
+    return (
+      <>
+        <h1 className={styles.titulo}>Tu tienda</h1>
+        <p className={styles.texto}>
+          Antes de publicar, ponle nombre a tu tienda. Es lo que verán tus
+          compradores arriba de cada prenda.
+        </p>
+        <p className={styles.correo}>{vendedor.correo}</p>
+        <FormularioTienda />
+      </>
+    );
+  }
 
   return (
     <>
       <h1 className={styles.titulo}>Tus prendas</h1>
+
+      {tienda === null ? (
+        <p className={`${styles.aviso} ${styles.tienda}`} role="alert">
+          No pude cargar tu tienda. Intenta de nuevo en un momento.
+        </p>
+      ) : editar === "1" ? (
+        <FormularioTienda tienda={tienda} editando />
+      ) : (
+        <div className={styles.tienda}>
+          <div className={styles.filaPrenda}>
+            <h2 className={styles.subtitulo}>{tienda.nombre}</h2>
+            <Link href="/vender/panel?editar=1" className={styles.liga}>
+              Editar
+            </Link>
+          </div>
+          {tienda.instagram && (
+            <p className={styles.datos}>@{tienda.instagram}</p>
+          )}
+        </div>
+      )}
       <p className={styles.correo}>{vendedor.correo}</p>
+
+      {demo && (
+        <div className={styles.demo}>
+          <p className={styles.datos}>
+            <strong>Cuenta de demostración:</strong> los pagos simulados no
+            mueven dinero.
+          </p>
+          <form action={reiniciarDemo}>
+            <button type="submit" className={styles.botonSecundario}>
+              Reiniciar demo
+            </button>
+          </form>
+        </div>
+      )}
+
+      {textoAviso && (
+        <p className={`${styles.aviso} ${styles.tienda}`} role="alert">
+          {textoAviso}
+        </p>
+      )}
 
       {recienPublicada && (
         <div className={styles.nueva} role="status">
@@ -71,9 +144,11 @@ async function Contenido({ searchParams }) {
         </div>
       )}
 
-      <Link href="/vender/publicar" className={`${styles.boton} ${styles.publicar}`}>
-        Publicar prenda
-      </Link>
+      {tienda && (
+        <Link href="/vender/publicar" className={`${styles.boton} ${styles.publicar}`}>
+          Publicar prenda
+        </Link>
+      )}
 
       {prendas === null ? (
         <p className={`${styles.aviso} ${styles.vacio}`} role="alert">
@@ -120,6 +195,17 @@ async function Contenido({ searchParams }) {
                     </Link>
                     <CopiarLiga ruta={ruta} />
                   </div>
+                  {/* Solo la cuenta demo, y solo si hay un cobro vivo. Del
+                      navegador solo viaja el id de la prenda: el cobro y el
+                      monto los busca el server action en la base. */}
+                  {demo && estado === "bloqueada" && prenda.cobro_id && (
+                    <form action={simularPago} className={styles.filaLiga}>
+                      <input type="hidden" name="prendaId" value={prenda.id} />
+                      <button type="submit" className={styles.botonSecundario}>
+                        Simular pago (demo)
+                      </button>
+                    </form>
+                  )}
                 </div>
               </li>
             );

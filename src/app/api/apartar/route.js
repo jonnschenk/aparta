@@ -25,6 +25,21 @@ function obtenerIp(request) {
   return request.headers.get("x-real-ip") ?? "desconocida";
 }
 
+// El concepto que se manda a Pey, solo con caracteres «seguros»: sin
+// acentos (á -> a, ñ -> n) y sin nada que no sea letra, número, espacio,
+// punto, coma o guion. No sabemos si CoDi acepta acentos en el concepto, y
+// un carácter raro podría hacer que rechacen el cobro. Máximo 40.
+function conceptoSeguro(texto) {
+  return texto
+    .normalize("NFD") // separa cada letra de su acento: "ñ" -> "n" + "~"
+    .replace(/[\u0300-\u036f]/g, "") // quita los acentos sueltos
+    .replace(/[^A-Za-z0-9 .,-]/g, "") // quita todo lo demás
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40)
+    .trim();
+}
+
 // Si algo falla despues de bloquear, devolvemos la prenda a "disponible".
 // Solo si el bloqueo sigue siendo NUESTRO (mismo bloqueo_id): asi nunca
 // soltamos por error el bloqueo de otra persona.
@@ -132,7 +147,7 @@ export async function POST(request) {
       },
       body: JSON.stringify({
         amount: Number(prenda.anticipo),
-        concept: `Anticipo ${prenda.nombre}`.slice(0, 40),
+        concept: conceptoSeguro(`Anticipo ${prenda.nombre}`),
         expiration: SEGUNDOS_DEL_QR,
         numRef: "1",
       }),

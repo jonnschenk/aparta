@@ -437,3 +437,49 @@
 .publicar {
   margin-top: 20px;
 }
+
+/* ---------- Tienda y cuenta demo ---------- */
+
+/* Nombre de la tienda en el panel (con «Editar» a la derecha). */
+.tienda {
+  margin-top: 20px;
+}
+
+.tienda .filaPrenda {
+  align-items: center;
+}
+
+/* «Cancelar» al editar la tienda: centrado bajo el botón. */
+.formulario .liga {
+  justify-self: center;
+  font-size: 15px;
+}
+
+/* Aviso de la cuenta demo: niebla con borde, para que se distinga de todo
+   lo demás sin usar colores nuevos. */
+.demo {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--white);
+}
+
+.demo .datos {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+/* Botón «Entrar a la cuenta de demostración», debajo del formulario. */
+.entradaDemo {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.entradaDemo .botonSecundario {
+  width: 100%;
+}
