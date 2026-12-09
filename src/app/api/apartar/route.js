@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { obtenerSupabase } from "../../../lib/supabase";
+import { conceptoSeguro, obtenerIp } from "../../../lib/cobros";
 
 const PEY_QR_URL = "https://api.pey.mx/codi/qr";
 // El QR vive 10 minutos, pero la prenda se guarda 12: así nadie más puede
@@ -12,33 +13,6 @@ const MINUTOS_DE_BLOQUEO = 12;
 // 10 minutos. Cuentan todos los intentos, también los que terminan en 409.
 const MAX_INTENTOS = 5;
 const VENTANA_MINUTOS = 10;
-
-// La IP de quien llama. En Vercel, x-forwarded-for lo pone Vercel mismo (no
-// el navegador), y el primer valor de la lista es la IP real del visitante.
-// Si no viene, probamos x-real-ip; si tampoco, todos cuentan como una sola.
-function obtenerIp(request) {
-  const reenviada = request.headers.get("x-forwarded-for");
-  if (reenviada) {
-    const primera = reenviada.split(",")[0].trim();
-    if (primera) return primera;
-  }
-  return request.headers.get("x-real-ip") ?? "desconocida";
-}
-
-// El concepto que se manda a Pey, solo con caracteres «seguros»: sin
-// acentos (á -> a, ñ -> n) y sin nada que no sea letra, número, espacio,
-// punto, coma o guion. No sabemos si CoDi acepta acentos en el concepto, y
-// un carácter raro podría hacer que rechacen el cobro. Máximo 40.
-function conceptoSeguro(texto) {
-  return texto
-    .normalize("NFD") // separa cada letra de su acento: "ñ" -> "n" + "~"
-    .replace(/[\u0300-\u036f]/g, "") // quita los acentos sueltos
-    .replace(/[^A-Za-z0-9 .,-]/g, "") // quita todo lo demás
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 40)
-    .trim();
-}
 
 // Si algo falla despues de bloquear, devolvemos la prenda a "disponible".
 // Solo si el bloqueo sigue siendo NUESTRO (mismo bloqueo_id): asi nunca

@@ -14,6 +14,7 @@
   --mist: #eef1f2;
   --muted: #5b656c;
   --line: #d5dbdf;
+  --lima: #c2e900;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   position: relative;
@@ -272,4 +273,164 @@
 .volver:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* ---------- Cobro por notificación push (NotificarCobro.js) ----------
+   Va dentro del cuerpo del boleto, con los mismos colores y formas: campo
+   como los del panel, botón lima en cápsula como «Apartar». */
+.notificar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 28px;
+  padding: 0 24px;
+}
+
+/* En computadora va debajo del QR, separado con línea punteada (la misma
+   del talón): es la alternativa, no lo principal. */
+.notificarAlterna {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--line);
+}
+
+.notificarTexto {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.etiquetaCampo {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.campo {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px; /* 16px evita que el iPhone haga zoom al escribir */
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.ayudaCampo {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.botonNotificar {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lima);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.35s var(--spring);
+}
+
+.botonNotificar:active {
+  transform: scale(0.97);
+}
+
+.botonNotificar:disabled {
+  background: var(--mist);
+  color: var(--muted);
+  cursor: progress;
+  transform: none;
+}
+
+/* Botones secundarios: «Mandar otra vez» (contorno) y «Prefiero escanear
+   un QR» (texto subrayado). Al menos 44px de alto para el dedo. */
+.botonOtraVez {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.verQr {
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.notificarListo {
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.notificarListo:focus {
+  outline: none; /* recibe el foco para anunciarse; no es un control */
+}
+
+/* Aviso de error: punto de tinta con «!», sin rojo (igual que la tarjeta). */
+.mensaje {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.mensaje::before {
+  content: "!";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  transform: translateY(2px);
+}
+
+.campo:focus-visible,
+.botonNotificar:focus-visible,
+.botonOtraVez:focus-visible,
+.verQr:focus-visible,
+.qr:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botonNotificar,
+  .botonNotificar:active {
+    transition: none;
+    transform: none;
+  }
 }

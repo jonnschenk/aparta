@@ -23,14 +23,38 @@ export async function POST(request) {
     return NextResponse.json({ error: "Firma inválida" }, { status: 400 });
   }
 
-  if (evento.type !== "codi.qr.payment_received") {
+  // Dos tipos de aviso de pago: por QR y por notificación push. Cada uno
+  // dice de qué cobro es de forma distinta:
+  //  - QR:   codiQrId es el id del QR (el que guardamos en prendas.cobro_id).
+  //  - Push: no trae codiQrId; usamos transactionId, que suponemos que es el
+  //          mismo que nos dio Pey al mandar la notificación (cobros_push.pn_id).
+  const esQr = evento.type === "codi.qr.payment_received";
+  const esPush = evento.type === "codi.pn.payment_received";
+  if (!esQr && !esPush) {
     // Otro tipo de aviso: lo aceptamos pero no hacemos nada con el.
     return NextResponse.json({ recibido: true, ignorado: evento.type });
   }
 
   const { codiQrId, transactionId, amount, datePaid } = evento;
+
+  if (esPush) {
+    // Para confirmar con el primer pago real qué trae el aviso push: todas
+    // sus claves, pero solo los valores que no son datos personales.
+    console.log("Aviso push recibido:", {
+      claves: Object.keys(evento),
+      type: evento.type,
+      amount,
+      transactionId,
+      datePaid,
+      concept: evento.concept,
+      numRef: evento.numRef,
+      metadata: evento.metadata,
+    });
+  }
+
+  const cobroId = esPush ? transactionId : codiQrId;
   if (
-    typeof codiQrId !== "string" ||
+    typeof cobroId !== "string" ||
     typeof transactionId !== "string" ||
     typeof amount !== "number"
   ) {
@@ -53,7 +77,7 @@ export async function POST(request) {
     typeof datePaid === "number" ? new Date(datePaid * 1000).toISOString() : null;
 
   const { data: resultado, error } = await supabase.rpc("registrar_pago", {
-    p_cobro_id: codiQrId,
+    p_cobro_id: cobroId,
     p_pago_id: transactionId,
     p_monto: amount,
     p_pagado_en: pagadoEn,
@@ -66,7 +90,13 @@ export async function POST(request) {
     return NextResponse.json({ error: "No pude registrar el pago" }, { status: 500 });
   }
 
-  console.log("Pago recibido:", { codiQrId, transactionId, amount, resultado });
+  console.log("Pago recibido:", {
+    via: esPush ? "push" : "qr",
+    cobroId,
+    transactionId,
+    amount,
+    resultado,
+  });
 
   return NextResponse.json({ recibido: true, resultado });
 }

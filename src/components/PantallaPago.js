@@ -5,10 +5,13 @@ import {
   addTransitionType,
   startTransition,
   useEffect,
+  useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { pesos } from "../lib/formato";
+import NotificarCobro, { useNotificarCobro } from "./NotificarCobro";
 import styles from "./PantallaPago.module.css";
 
 const CADA_CUANTO_PREGUNTAR_MS = 3000;
@@ -23,6 +26,20 @@ function formatoReloj(segundos) {
   return `${minutos}:${resto}`;
 }
 
+// ¿Celular o pantalla táctil? Ahí el QR no sirve (no puedes escanear tu
+// propia pantalla), así que primero se ofrece la notificación push.
+// useSyncExternalStore escucha la consulta de CSS y avisa si cambia (por
+// ejemplo, si giras el teléfono o haces angosta la ventana).
+const CONSULTA_MOVIL = "(pointer: coarse), (max-width: 600px)";
+
+function suscribirMovil(avisar) {
+  const consulta = window.matchMedia(CONSULTA_MOVIL);
+  consulta.addEventListener("change", avisar);
+  return () => consulta.removeEventListener("change", avisar);
+}
+const esMovilAhora = () => window.matchMedia(CONSULTA_MOVIL).matches;
+const esMovilEnServidor = () => false;
+
 // Al llegar el pago, el boleto se transforma (inspirado en los pases de
 // Apple Wallet): el talón se desprende por la línea punteada y aterriza,
 // inclinado, sobre la foto de la prenda, que toma el lugar del QR. Lo anima
@@ -34,8 +51,23 @@ const AL_PAGAR = (clase) => ({ pagado: clase, default: "none" });
 export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   const [restante, setRestante] = useState(() => segundosHasta(cobro.venceEn));
   const [pagado, setPagado] = useState(false);
+  const movil = useSyncExternalStore(suscribirMovil, esMovilAhora, esMovilEnServidor);
+  // En celular el QR está escondido hasta que se pide.
+  const [quiereQr, setQuiereQr] = useState(false);
+  const notificar = useNotificarCobro(cobro.cobroId);
+  const cajaQr = useRef(null);
 
   const vencido = restante === 0;
+  const qrPrimero = !movil || quiereQr;
+
+  // Al tocar «Prefiero escanear un QR», el foco pasa al QR (el botón ya no
+  // existe y, sin esto, el foco se perdería).
+  function mostrarQr() {
+    setQuiereQr(true);
+  }
+  useEffect(() => {
+    if (quiereQr) cajaQr.current?.focus();
+  }, [quiereQr]);
 
   // Cada segundo recalcula cuánto falta. El return limpia el reloj al salir.
   useEffect(() => {
@@ -128,25 +160,49 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
                   Anticipo de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
                 </p>
 
-                {/* role="img" va en el QR mismo: si envolviera al div, el lector de
-                    pantalla no leería el aviso de "Se acabó el tiempo". */}
-                <div className={`${styles.qr} ${vencido ? "" : styles.qrListo}`}>
-                  {vencido ? (
+                {vencido ? (
+                  <div className={styles.qr}>
                     <span className={styles.errorTexto}>
                       Se acabó el tiempo. Vuelve atrás y toca Apartar otra vez.
                     </span>
-                  ) : (
-                    <QRCodeSVG
-                      value={cobro.qrString}
-                      size={216}
-                      level="L"
-                      fgColor="#2c363e"
-                      bgColor="#ffffff"
-                      role="img"
-                      aria-label="Código QR de CoDi para pagar el anticipo"
+                  </div>
+                ) : qrPrimero ? (
+                  <>
+                    {/* role="img" va en el QR mismo. tabIndex={-1} deja
+                        mover el foco aquí al pedir el QR desde el celular. */}
+                    <div
+                      ref={cajaQr}
+                      tabIndex={-1}
+                      className={`${styles.qr} ${styles.qrListo}`}
+                    >
+                      <QRCodeSVG
+                        value={cobro.qrString}
+                        size={216}
+                        level="L"
+                        fgColor="#2c363e"
+                        bgColor="#ffffff"
+                        role="img"
+                        aria-label="Código QR de CoDi para pagar el anticipo"
+                      />
+                    </div>
+                    <NotificarCobro
+                      notificar={notificar}
+                      anticipo={prenda.anticipo}
+                      alternativa
                     />
-                  )}
-                </div>
+                  </>
+                ) : (
+                  <>
+                    <NotificarCobro notificar={notificar} anticipo={prenda.anticipo} />
+                    <button
+                      type="button"
+                      className={styles.verQr}
+                      onClick={mostrarQr}
+                    >
+                      Prefiero escanear un QR
+                    </button>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -213,7 +269,9 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
       ) : (
         <ViewTransition exit={AL_PAGAR("se-va")}>
           <p className={styles.ayuda}>
-            Abre tu app bancaria, entra a CoDi y escanea el código.
+            {qrPrimero
+              ? "Abre tu app bancaria, entra a CoDi y escanea el código."
+              : "El cobro te llega como notificación de CoDi en tu app bancaria."}
           </p>
         </ViewTransition>
       )}
