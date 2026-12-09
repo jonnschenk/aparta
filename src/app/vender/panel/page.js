@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import Transicion from "../../../components/Transicion";
+import EnlacePantalla from "../../../components/EnlacePantalla";
 import { redirect } from "next/navigation";
 import BotonEliminar from "../../../components/BotonEliminar";
 import CopiarLiga from "../../../components/CopiarLiga";
@@ -152,21 +152,20 @@ async function Contenido({ searchParams }) {
             Publicada. Copia su liga y compártela en Instagram.
           </p>
           <div className={styles.filaLiga}>
-            <Link href={rutaNueva} transitionTypes={["nav-forward"]} className={styles.urlPrenda}>
+            <EnlacePantalla href={rutaNueva} className={styles.urlPrenda}>
               {rutaNueva}
-            </Link>
+            </EnlacePantalla>
             <CopiarLiga ruta={rutaNueva} />
           </div>
         </div>
       )}
 
       {tienda && (
-        <Link
+        <EnlacePantalla
           href="/vender/publicar"
-          transitionTypes={["nav-forward"]}
           className={`${styles.boton} ${styles.publicar}`}>
           Publicar prenda
-        </Link>
+        </EnlacePantalla>
       )}
 
       {prendas === null ? (
@@ -209,12 +208,11 @@ async function Contenido({ searchParams }) {
                     {pesos(prenda.anticipo)}
                   </p>
                   {/* La liga sola en su fila, para que se lea completa. */}
-                  <Link
+                  <EnlacePantalla
                     href={ruta}
-                    transitionTypes={["nav-forward"]}
                     className={`${styles.urlPrenda} ${styles.ligaPrenda}`}>
                     {ruta}
-                  </Link>
+                  </EnlacePantalla>
                   {/* Debajo, las acciones: «Copiar liga» (la principal) a la
                       izquierda y «Eliminar» (discreta) a la derecha, lejos
                       una de otra para no tocarla por error. */}
@@ -249,25 +247,23 @@ async function Contenido({ searchParams }) {
 
 export default function Panel({ searchParams }) {
   return (
-    <Transicion>
-      <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${styles.pantallaAncha}`}>
-        <header className={styles.encabezado}>
-          <Link href="/inicio" transitionTypes={["nav-back"]} className={styles.marca}>
-            Aparta
-          </Link>
-          {/* «Salir» es un formulario: así funciona aunque JavaScript no
-              haya cargado todavía. */}
-          <form action={salir}>
-            <button type="submit" className={styles.botonSecundario}>
-              Salir
-            </button>
-          </form>
-        </header>
+    <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${styles.pantallaAncha}`}>
+      <header className={styles.encabezado}>
+        <EnlacePantalla direccion="atras" href="/inicio" className={styles.marca}>
+          Aparta
+        </EnlacePantalla>
+        {/* «Salir» es un formulario: así funciona aunque JavaScript no
+            haya cargado todavía. */}
+        <form action={salir}>
+          <button type="submit" className={styles.botonSecundario}>
+            Salir
+          </button>
+        </form>
+      </header>
 
-        <Suspense fallback={<p className={styles.texto}>Cargando tus prendas…</p>}>
-          <Contenido searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </Transicion>
+      <Suspense fallback={<p className={styles.texto}>Cargando tus prendas…</p>}>
+        <Contenido searchParams={searchParams} />
+      </Suspense>
+    </main>
   );
 }
