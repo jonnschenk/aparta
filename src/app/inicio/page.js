@@ -1,20 +1,15 @@
-import { ViewTransition } from "react";
+import Transicion from "../../components/Transicion";
 import Link from "next/link";
 import styles from "../sitio.module.css";
 import inicio from "./inicio.module.css";
 
 // La portada de Aparta, a la que se llega desde la bienvenida («/»). No lee
 // nada de la base ni de la sesión, así que es totalmente estática.
-// Entra deslizándose desde la derecha («nav-forward») y, al regresar a la
-// bienvenida, sale hacia la derecha («nav-back»); las dos animaciones ya
-// viven en globals.css. Cualquier otra navegación no anima nada.
+// Entra y sale deslizándose según hacia dónde vaya cada enlace
+// (Transicion.js).
 export default function Inicio() {
   return (
-    <ViewTransition
-      enter={{ "nav-forward": "nav-forward", default: "none" }}
-      exit={{ "nav-back": "nav-back", default: "none" }}
-      default="none"
-    >
+    <Transicion>
       <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${inicio.portada}`}>
         <header className={styles.encabezado}>
           {/* Flecha y «Aparta» son un solo enlace: tocar cualquiera de los
@@ -61,14 +56,18 @@ export default function Inicio() {
         </div>
 
         <div className={`${styles.acciones} ${inicio.acciones}`}>
-          <Link href="/vender" className={styles.boton}>
+          <Link href="/vender" transitionTypes={["nav-forward"]} className={styles.boton}>
             Soy vendedor
           </Link>
-          <Link href="/p/camiseta-negra" className={styles.liga}>
+          <Link
+            href="/p/camiseta-negra"
+            transitionTypes={["nav-forward"]}
+            className={styles.liga}
+          >
             Ver prenda de ejemplo
           </Link>
         </div>
       </main>
-    </ViewTransition>
+    </Transicion>
   );
 }
