@@ -242,7 +242,7 @@ async function Contenido({ searchParams }) {
 
 export default function Panel({ searchParams }) {
   return (
-    <main className={`${styles.pantalla} ${styles.pantallaAncha}`}>
+    <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${styles.pantallaAncha}`}>
       <header className={styles.encabezado}>
         <Link href="/inicio" className={styles.marca}>
           Aparta

@@ -15,7 +15,7 @@ export default function Inicio() {
       exit={{ "nav-back": "nav-back", default: "none" }}
       default="none"
     >
-      <main className={`${styles.pantalla} ${inicio.portada}`}>
+      <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${inicio.portada}`}>
         <header className={styles.encabezado}>
           {/* Flecha y «Aparta» son un solo enlace: tocar cualquiera de los
               dos regresa a la bienvenida. */}

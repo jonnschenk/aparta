@@ -29,6 +29,8 @@ export default function TarjetaPrenda({
 
   return (
     <main
+      id="contenido"
+      tabIndex={-1}
       className={`${styles.pantalla} ${animarEntrada ? styles.entrada : ""}`}
     >
       <header className={styles.encabezado}>

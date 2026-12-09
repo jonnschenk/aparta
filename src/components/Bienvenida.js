@@ -18,7 +18,12 @@ export default function Bienvenida() {
       exit={{ "nav-forward": "nav-forward", default: "none" }}
       default="none"
     >
-      <section className={styles.bienvenida} aria-labelledby="bienvenida-titulo">
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className={styles.bienvenida}
+        aria-labelledby="bienvenida-titulo"
+      >
         <LogoDosPuntos className={styles.logo} />
 
         <div className={styles.contenido}>
@@ -48,7 +53,7 @@ export default function Bienvenida() {
         >
           Probar Aparta
         </Link>
-      </section>
+      </main>
     </ViewTransition>
   );
 }
