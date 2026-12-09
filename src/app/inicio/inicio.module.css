@@ -1,0 +1,57 @@
+/* Ajustes propios de la portada (/inicio). Lo compartido con las pantallas
+   del vendedor vive en sitio.module.css y no se toca aquí. */
+
+/* Columna a lo alto de la pantalla: así las acciones pueden irse al fondo. */
+.portada {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Botón de regresar: flecha en círculo + «Aparta», en un solo enlace. */
+.regresar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-left: -4px; /* alinea el círculo con el texto de abajo */
+  border-radius: 999px;
+  color: #2c363e;
+  text-decoration: none;
+}
+
+.flecha {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #d5dbdf;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.regresar:active .flecha {
+  transform: scale(0.92);
+}
+
+.regresar:focus-visible {
+  outline: 2px solid #2c363e;
+  outline-offset: 3px;
+}
+
+/* En el celular, «Soy vendedor» y «Ver prenda de ejemplo» van al fondo, al
+   alcance del pulgar, como en una app. Si la pantalla es baja y no cabe
+   todo, simplemente quedan después de los pasos. */
+@media (max-width: 767px) {
+  .acciones {
+    margin-top: auto;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flecha {
+    transition: none;
+  }
+}
