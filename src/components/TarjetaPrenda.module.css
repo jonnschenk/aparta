@@ -52,27 +52,30 @@
 }
 
 /* Encabezado en rejilla: logo (o tienda) y «Tienda» en la primera fila; la
-   flecha de regresar, cuando aparece, en una segunda fila debajo del logo. */
+   flecha de regresar, cuando aparece, en una segunda fila debajo del logo.
+   El espacio entre filas es el mismo que hay de la flecha a la foto
+   (--aire-foto): la flecha queda centrada entre el logo y la foto. */
 .encabezado {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  row-gap: 8px;
+  row-gap: var(--aire-foto);
   padding: 16px 24px 0;
 }
 
-/* Con la flecha, el encabezado mide 48px más (fila de 40 + 8 de espacio):
-   la foto se achica eso mismo para que todo siga cabiendo sin scroll. */
+/* Con la flecha, el encabezado crece su fila (40px) más el espacio de
+   arriba: la foto se achica eso mismo para que todo siga cabiendo sin
+   scroll. */
 .pantalla:has(.regresar) {
-  --reserva: calc(20.375rem + 48px);
+  --reserva: calc(20.375rem + 40px + var(--aire-foto));
 }
 
-/* En pantallas muy bajas (iPhone SE) la foto puede bajar a 11rem de ancho
+/* En pantallas muy bajas (iPhone SE) la foto puede bajar a 10rem de ancho
    en lugar de 12rem, para que la fila de la flecha no obligue al scroll. */
 .pantalla:has(.regresar) .marco {
   width: min(
     100%,
-    max(11rem, (100dvh - var(--reserva) - var(--aire-foto)) * 3 / 4)
+    max(10rem, (100dvh - var(--reserva) - var(--aire-foto)) * 3 / 4)
   );
 }
 
@@ -335,7 +338,14 @@
   }
 
   .pantalla:has(.regresar) .marco {
-    width: min(100%, max(16rem, (100dvh - 10rem - 48px) * 3 / 4));
+    width: min(100%, max(16rem, (100dvh - 10rem - 40px - var(--aire-foto)) * 3 / 4));
+  }
+
+  /* Con la flecha, la foto empieza arriba de su columna, a la misma
+     distancia de la flecha que la flecha del logo: queda centrada. */
+  .pantalla:has(.regresar) .zonaFoto {
+    align-self: start;
+    margin-top: var(--aire-foto);
   }
 
   .detalle {
