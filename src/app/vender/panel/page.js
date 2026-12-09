@@ -14,6 +14,7 @@ import { pesos } from "../../../lib/formato";
 import { salir } from "../acciones";
 import { reiniciarDemo, simularPago } from "./acciones";
 import styles from "../../sitio.module.css";
+import FondoPagina from "../../../components/FondoPagina";
 
 export const metadata = { title: "Tu panel · Aparta" };
 
@@ -248,6 +249,7 @@ async function Contenido({ searchParams }) {
 export default function Panel({ searchParams }) {
   return (
     <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${styles.pantallaAncha}`}>
+      <FondoPagina color="#eef1f2" />
       <header className={styles.encabezado}>
         <EnlacePantalla direccion="atras" href="/inicio" className={styles.marca}>
           Aparta

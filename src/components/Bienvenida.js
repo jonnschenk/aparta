@@ -1,6 +1,7 @@
 import EnlacePantalla from "./EnlacePantalla";
 import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./Bienvenida.module.css";
+import FondoPagina from "./FondoPagina";
 
 // Pantalla de bienvenida de dos puntos (el logo ya dice el nombre, así que
 // la etiqueta solo dice a qué se dedica): ocupa toda la pantalla, sin scroll,
@@ -17,6 +18,7 @@ export default function Bienvenida() {
       className={styles.bienvenida}
       aria-labelledby="bienvenida-titulo"
     >
+      <FondoPagina color="#eef1f2" />
       <LogoDosPuntos className={styles.logo} />
 
       <div className={styles.contenido}>

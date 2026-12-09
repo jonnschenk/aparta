@@ -3,6 +3,13 @@
    solo como fondo del botón (con texto en tinta). Curvas de la agencia:
    --ease para los textos y --spring para el botón. */
 
+/* Fondo de la página niebla desde la primera pintura, antes de que cargue
+   JavaScript (después lo mantiene FondoPagina.js). Si no, Safari en iPhone
+   muestra una franja blanca debajo de su barra. */
+:global(body):has(.bienvenida) {
+  background: #eef1f2;
+}
+
 .bienvenida {
   --ink: #2c363e;
   --lima: #c2e900;

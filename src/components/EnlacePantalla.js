@@ -20,6 +20,34 @@ const ENTRADA_MS = 750;
 // Si la ruta nueva tarda mucho o falla, la pantalla actual vuelve a verse.
 const ESPERA_MAXIMA_MS = 8000;
 
+// La pantalla desde la que se navegó, para que la página de una prenda
+// sepa a dónde regresar (RegresarPrenda.js). Dura lo que dure la pestaña.
+const CLAVE_DESDE = "aparta:desde";
+
+export function leerDesde() {
+  try {
+    return sessionStorage.getItem(CLAVE_DESDE);
+  } catch {
+    return null;
+  }
+}
+
+// Avisa cuando cambia, para quien lo esté leyendo con useSyncExternalStore.
+export function alCambiarDesde(avisar) {
+  window.addEventListener(CLAVE_DESDE, avisar);
+  return () => window.removeEventListener(CLAVE_DESDE, avisar);
+}
+
+function guardarDesde() {
+  try {
+    sessionStorage.setItem(CLAVE_DESDE, location.pathname + location.search);
+    window.dispatchEvent(new Event(CLAVE_DESDE));
+  } catch {
+    // Sin almacenamiento (modo privado estricto): la flecha usa su destino
+    // por defecto.
+  }
+}
+
 function pantallaVisible() {
   return [...document.querySelectorAll("#contenido")].find(
     (el) => el.getClientRects().length > 0,
@@ -32,6 +60,7 @@ export default function EnlacePantalla({ href, direccion = "adelante", ...resto 
   // onNavigate solo corre en navegaciones dentro del sitio: abrir en otra
   // pestaña (Cmd + clic) sigue funcionando como siempre.
   function alNavegar(evento) {
+    guardarDesde();
     const actual = pantallaVisible();
     const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!actual || sinMovimiento) return; // Next navega como siempre

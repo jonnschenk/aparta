@@ -10,7 +10,28 @@
 .portada.portada {
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+  /* Los espacios verticales se ajustan al alto del celular (4% del alto,
+     sin pasar de su medida normal): en un iPhone Pro todo cabe sin scroll. */
+  --aire: clamp(16px, 4dvh, 32px);
+  padding-top: var(--aire);
+  padding-bottom: calc(clamp(16px, 4dvh, 48px) + env(safe-area-inset-bottom));
+}
+
+.portada > header {
+  margin-bottom: clamp(12px, 4dvh, 40px);
+}
+
+.portada .pasos {
+  gap: clamp(8px, 1.5dvh, 12px);
+  margin: var(--aire) 0;
+}
+
+.portada .pasos > li {
+  padding-block: clamp(12px, 2.2dvh, 18px);
+}
+
+.portada .acciones {
+  gap: clamp(8px, 2dvh, 16px);
 }
 
 .cuerpo {

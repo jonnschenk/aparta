@@ -5,6 +5,7 @@ import FormularioPublicar from "../../../components/FormularioPublicar";
 import { obtenerVendedor } from "../../../lib/sesion";
 import { leerTienda } from "../../../lib/tiendas";
 import styles from "../../sitio.module.css";
+import FondoPagina from "../../../components/FondoPagina";
 
 export const metadata = { title: "Publicar prenda · Aparta" };
 
@@ -25,6 +26,7 @@ async function SoloConSesion() {
 export default function Publicar() {
   return (
     <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+      <FondoPagina color="#eef1f2" />
       <header className={styles.encabezado}>
         <EnlacePantalla
           direccion="atras"

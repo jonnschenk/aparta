@@ -1,5 +1,6 @@
 import EnlacePantalla from "../components/EnlacePantalla";
 import styles from "./sitio.module.css";
+import FondoPagina from "../components/FondoPagina";
 
 // Página de «no encontrada» para toda la app: una dirección que no existe y
 // también la liga de una prenda que no existe o que su vendedor eliminó
@@ -12,6 +13,7 @@ export const metadata = {
 export default function NoEncontrada() {
   return (
     <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+      <FondoPagina color="#eef1f2" />
       <header className={styles.encabezado}>
         <EnlacePantalla direccion="atras" href="/inicio" className={styles.marca}>
           Aparta

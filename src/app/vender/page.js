@@ -6,6 +6,7 @@ import { obtenerVendedor } from "../../lib/sesion";
 import { hayCuentaDemo } from "../../lib/demo";
 import { entrarDemo } from "./acciones";
 import styles from "../sitio.module.css";
+import FondoPagina from "../../components/FondoPagina";
 
 export const metadata = { title: "Entrar · Aparta" };
 
@@ -43,6 +44,7 @@ async function Entrada({ searchParams }) {
 export default function Vender({ searchParams }) {
   return (
     <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+      <FondoPagina color="#eef1f2" />
       <header className={styles.encabezado}>
         <EnlacePantalla direccion="atras" href="/inicio" className={styles.marca}>
           Aparta
