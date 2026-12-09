@@ -486,16 +486,46 @@
 
 /* ---------- Eliminar una prenda (BotonEliminar.js) ---------- */
 
-/* La pregunta «¿Eliminar…?» con sus dos botones, debajo de la liga. Usa el
-   aviso con «!» de tinta: sin rojo. */
+/* «Eliminar»: la acción más discreta de la tarjeta (es destructiva), como
+   texto gris subrayado. Mide 44 px de alto para tocarla fácil; el margen
+   negativo la acerca a la liga sin achicar esa área. */
+.eliminar {
+  display: inline-flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -2px 0 -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.eliminar:hover {
+  color: var(--ink);
+}
+
+/* La pregunta, en un recuadro niebla dentro de la tarjeta, con el aviso
+   «!» de tinta: sin rojo. */
 .confirmar {
   display: grid;
-  gap: 2px;
+  gap: 12px;
   margin-top: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--mist);
+  animation: confirmarAparece 200ms ease-out both;
 }
 
 .confirmar .aviso {
-  margin-top: 0;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 /* El texto recibe el foco al preguntar; con teclado se marca en tinta. */
@@ -508,7 +538,59 @@
   outline-offset: 3px;
 }
 
+.botonesConfirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botonesConfirmar > * {
+  flex: 1 1 auto;
+}
+
+/* «Sí, eliminar»: la acción fuerte de la pregunta, en tinta (sin rojo). */
+.botonConfirmar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonConfirmar:disabled {
+  background: var(--line);
+  color: var(--ink);
+  cursor: default;
+}
+
 .botonSecundario:disabled {
   color: var(--muted);
   cursor: default;
+}
+
+.eliminar:focus-visible,
+.botonConfirmar:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@keyframes confirmarAparece {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmar {
+    animation: none;
+  }
 }

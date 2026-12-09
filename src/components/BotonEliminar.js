@@ -34,16 +34,14 @@ export default function BotonEliminar({ prendaId, nombre }) {
 
   if (!confirmando) {
     return (
-      <div className={styles.filaLiga}>
-        <button
-          ref={boton}
-          type="button"
-          className={styles.botonSecundario}
-          onClick={() => setConfirmando(true)}
-        >
-          Eliminar
-        </button>
-      </div>
+      <button
+        ref={boton}
+        type="button"
+        className={styles.eliminar}
+        onClick={() => setConfirmando(true)}
+      >
+        Eliminar
+      </button>
     );
   }
 
@@ -53,7 +51,7 @@ export default function BotonEliminar({ prendaId, nombre }) {
       <p ref={pregunta} tabIndex={-1} role="status" className={styles.aviso}>
         ¿Eliminar &quot;{nombre}&quot;? Su liga dejará de funcionar.
       </p>
-      <div className={styles.filaLiga}>
+      <div className={styles.botonesConfirmar}>
         <BotonConfirmar />
         <button type="button" className={styles.botonSecundario} onClick={cancelar}>
           Cancelar
@@ -68,7 +66,7 @@ export default function BotonEliminar({ prendaId, nombre }) {
 function BotonConfirmar() {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={styles.botonSecundario} disabled={pending}>
+    <button type="submit" className={styles.botonConfirmar} disabled={pending}>
       {pending ? "Eliminando…" : "Sí, eliminar"}
     </button>
   );
