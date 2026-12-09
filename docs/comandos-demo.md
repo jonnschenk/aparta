@@ -101,11 +101,39 @@ update prendas
 
 ### Ver cómo están todas las prendas
 
+`archivada_en` con fecha = la prenda se eliminó desde el panel.
+
 ```sql
-select id, nombre, estado, bloqueada_hasta, cobro_id
+select id, nombre, estado, bloqueada_hasta, cobro_id, archivada_en
   from prendas
  order by id;
 ```
+
+---
+
+## 3b. Prendas eliminadas desde el panel
+
+El vendedor ya puede eliminar sus prendas en el panel con el botón
+**«Eliminar»** (no hace falta SQL). Solo aparece en prendas **disponibles**
+y nunca en la cuenta demo.
+
+Por dentro la prenda **no se borra**: se archiva (se le pone fecha en
+`archivada_en`), porque los pagos apuntan a ella. Ya no sale en el panel, su
+liga da «no encontrada» y nadie la puede apartar.
+
+Si una prenda que se está apartando no se deja eliminar, espera unos minutos:
+un apartado que venció solo se puede eliminar 5 minutos después, por si llega
+un pago con retraso.
+
+### Recuperar una prenda eliminada (desarchivar)
+
+Cambia `libreta-zxni` por el id de la prenda. **Nunca quites el `where`**.
+
+```sql
+update prendas set archivada_en = null where id = 'libreta-zxni';
+```
+
+Vuelve a salir en el panel y su liga funciona otra vez.
 
 ---
 
@@ -140,21 +168,60 @@ a desplegar; si no, el botón demo deja de funcionar en el sitio público.
 
 ## 5. Entrar a una cuenta sin esperar el correo
 
-Genera una liga de entrada sin mandar correo (útil porque Supabase solo manda
-unos pocos correos por hora). Cambia el correo por el de la cuenta:
+Supabase solo manda unos pocos correos de entrada por hora. Si ya pediste
+varios, no esperes: este comando genera **la misma liga que traería el
+correo**, pero te la imprime en la Terminal en lugar de mandarla.
 
-```
-node --env-file=.env.local scripts/liga-entrada.mjs correo@ejemplo.com
-```
+### Pasos
 
-Para el sitio en Vercel:
+1. Si ya tienes una sesión abierta, toca **«Salir»** en el panel.
+2. Corre el comando con el correo de la cuenta (cambia `correo@ejemplo.com`):
+
+   ```
+   node --env-file=.env.local scripts/liga-entrada.mjs correo@ejemplo.com
+   ```
+
+3. Copia la liga que imprime (empieza con `http://localhost:3000/auth/confirm?...`)
+   y ábrela en el navegador. Entras directo a `/vender/panel`.
+
+La liga sirve **una sola vez** y dura **1 hora**. Para el sitio en Vercel,
+agrega `BASE_URL` al principio:
 
 ```
 BASE_URL=https://aparta-xi.vercel.app node --env-file=.env.local scripts/liga-entrada.mjs correo@ejemplo.com
 ```
 
-⚠️ Esta liga da acceso a la cuenta de ese correo (y si no existe, la crea).
-Solo córrelo en tu computadora y no compartas la liga.
+### Cómo funciona
+
+`scripts/liga-entrada.mjs` usa la clave secreta de Supabase
+(`SUPABASE_SECRET_KEY` de `.env.local`) para pedirle a Supabase la liga de
+entrada **sin enviarla** (`auth.admin.generateLink`). Esa liga pasa por
+`/auth/confirm`, la misma ruta que usa la liga del correo, así que el sitio
+no nota la diferencia.
+
+⚠️ Por eso esta liga da acceso a **cualquier** cuenta con solo escribir su
+correo (y si la cuenta no existe, la crea). Solo córrelo en tu computadora,
+no compartas la liga y nunca pongas este script en el sitio.
+
+### Probar como vendedor normal (no la cuenta demo)
+
+La cuenta demo es la del correo que está en `DEMO_VENDEDOR_CORREO`. Con ella
+el panel oculta lo que la demo no puede hacer (por ejemplo **«Eliminar»** y
+**«Editar»** la tienda). Para probar eso, entra con **otro** correo.
+
+Si no tienes otro, usa una variante de tu Gmail con `+`: para Supabase es
+otra cuenta, pero Gmail te entrega los correos en tu misma bandeja.
+
+```
+node --env-file=.env.local scripts/liga-entrada.mjs tucorreo+prueba@gmail.com
+```
+
+¿No sabes si un correo es el de la cuenta demo? Esto responde `true` o
+`false` sin mostrar ninguna clave (cambia el correo):
+
+```
+node --env-file=.env.local -e 'console.log((process.env.DEMO_VENDEDOR_CORREO ?? "").trim().toLowerCase() === "correo@ejemplo.com")'
+```
 
 ---
 

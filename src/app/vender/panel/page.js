@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import BotonEliminar from "../../../components/BotonEliminar";
 import CopiarLiga from "../../../components/CopiarLiga";
 import FormularioTienda from "../../../components/FormularioTienda";
 import { obtenerSupabase } from "../../../lib/supabase";
@@ -25,17 +26,22 @@ const NOMBRE_ESTADO = {
 const AVISOS = {
   pago: "No pude simular el pago. Puede que el cobro ya venció o ya estaba pagado.",
   reinicio: "No pude reiniciar la demo. Intenta otra vez.",
+  eliminar:
+    "No pude eliminar la prenda. Puede que alguien la esté apartando; intenta en unos minutos.",
+  eliminarDemo: "La cuenta de demostración no puede eliminar prendas.",
 };
 
 // Las prendas de UN vendedor. El id sale de la sesión verificada en el
 // servidor (obtenerVendedor), nunca de algo que mande el navegador. Se usa
 // el cliente con clave secreta porque la tabla prendas no tiene políticas
 // RLS: por eso el filtro por vendedor_id es obligatorio y va siempre.
+// Las prendas archivadas («eliminadas») no se muestran.
 async function leerPrendasDe(vendedorId) {
   const { data, error } = await obtenerSupabase()
     .from("prendas")
     .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, cobro_id")
     .eq("vendedor_id", vendedorId)
+    .is("archivada_en", null)
     .order("nombre");
   if (error) {
     console.error("No pude leer las prendas del vendedor:", error.message);
@@ -198,11 +204,20 @@ async function Contenido({ searchParams }) {
                     Talla {prenda.talla} · {pesos(prenda.precio)} · Anticipo{" "}
                     {pesos(prenda.anticipo)}
                   </p>
-                  <div className={styles.filaLiga}>
-                    <Link href={ruta} className={styles.urlPrenda}>
-                      {ruta}
-                    </Link>
+                  {/* La liga sola en su fila, para que se lea completa. */}
+                  <Link href={ruta} className={`${styles.urlPrenda} ${styles.ligaPrenda}`}>
+                    {ruta}
+                  </Link>
+                  {/* Debajo, las acciones: «Copiar liga» (la principal) a la
+                      izquierda y «Eliminar» (discreta) a la derecha, lejos
+                      una de otra para no tocarla por error. */}
+                  <div className={styles.accionesPrenda}>
                     <CopiarLiga ruta={ruta} />
+                    {/* Solo prendas disponibles, y nunca en la cuenta demo.
+                        La server action vuelve a revisar las dos cosas. */}
+                    {!demo && estado === "disponible" && (
+                      <BotonEliminar prendaId={prenda.id} nombre={prenda.nombre} />
+                    )}
                   </div>
                   {/* Solo la cuenta demo, y solo si hay un cobro vivo. Del
                       navegador solo viaja el id de la prenda: el cobro y el

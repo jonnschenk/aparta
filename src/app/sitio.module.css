@@ -483,3 +483,131 @@
 .entradaDemo .botonSecundario {
   width: 100%;
 }
+
+/* ---------- Eliminar una prenda (BotonEliminar.js) ---------- */
+
+/* La liga de cada prenda del panel, sola en su fila. */
+.ligaPrenda {
+  display: block;
+  margin-top: 8px;
+}
+
+/* Fila de acciones de la prenda: «Copiar liga» a la izquierda y «Eliminar»
+   a la derecha. Si se abre la confirmación, baja a su propia línea. */
+.accionesPrenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* «Eliminar»: la acción más discreta de la tarjeta (es destructiva), como
+   texto gris subrayado. Mide 44 px de alto para tocarla fácil. */
+.eliminar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -4px 0 -4px auto; /* «auto» la manda a la derecha de la fila */
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.eliminar:hover {
+  color: var(--ink);
+}
+
+/* La pregunta, en un recuadro niebla dentro de la tarjeta, con el aviso
+   «!» de tinta: sin rojo. */
+.confirmar {
+  flex-basis: 100%; /* ocupa toda la fila, debajo de «Copiar liga» */
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--mist);
+  animation: confirmarAparece 200ms ease-out both;
+}
+
+.confirmar .aviso {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* El texto recibe el foco al preguntar; con teclado se marca en tinta. */
+.confirmar .aviso:focus {
+  outline: none;
+}
+
+.confirmar .aviso:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.botonesConfirmar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.botonesConfirmar > * {
+  flex: 1 1 auto;
+}
+
+/* «Sí, eliminar»: la acción fuerte de la pregunta, en tinta (sin rojo). */
+.botonConfirmar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonConfirmar:disabled {
+  background: var(--line);
+  color: var(--ink);
+  cursor: default;
+}
+
+.botonSecundario:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.eliminar:focus-visible,
+.botonConfirmar:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@keyframes confirmarAparece {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confirmar {
+    animation: none;
+  }
+}
