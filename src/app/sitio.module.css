@@ -486,16 +486,32 @@
 
 /* ---------- Eliminar una prenda (BotonEliminar.js) ---------- */
 
+/* La liga de cada prenda del panel, sola en su fila. */
+.ligaPrenda {
+  display: block;
+  margin-top: 8px;
+}
+
+/* Fila de acciones de la prenda: «Copiar liga» a la izquierda y «Eliminar»
+   a la derecha. Si se abre la confirmación, baja a su propia línea. */
+.accionesPrenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 /* «Eliminar»: la acción más discreta de la tarjeta (es destructiva), como
-   texto gris subrayado. Mide 44 px de alto para tocarla fácil; el margen
-   negativo la acerca a la liga sin achicar esa área. */
+   texto gris subrayado. Mide 44 px de alto para tocarla fácil. */
 .eliminar {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   min-width: 44px;
   min-height: 44px;
-  margin: -2px 0 -10px;
-  padding: 0;
+  margin: -4px 0 -4px auto; /* «auto» la manda a la derecha de la fila */
+  padding: 0 2px;
   border: 0;
   background: none;
   color: var(--muted);
@@ -514,9 +530,10 @@
 /* La pregunta, en un recuadro niebla dentro de la tarjeta, con el aviso
    «!» de tinta: sin rojo. */
 .confirmar {
+  flex-basis: 100%; /* ocupa toda la fila, debajo de «Copiar liga» */
   display: grid;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 4px;
   padding: 14px;
   border-radius: 16px;
   background: var(--mist);
