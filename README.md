@@ -69,10 +69,16 @@ Variables para el sitio publicado. **Nunca las subas al repositorio.**
 
 ## Configurar Supabase
 
-1. **Base de datos.** En Supabase → SQL Editor, corre los archivos de
-   `supabase/` en este orden. Todos se pueden correr más de una vez.
+1. **Base de datos.** En Supabase → SQL Editor, corre
+   `supabase/esquema.sql`. Crea todas las tablas, funciones, llaves e
+   índices, sin datos.
 
-   | Archivo | Qué agrega |
+   Los demás archivos de `supabase/` son el **historial de cambios** de la
+   base que ya existe y ya vienen incluidos en `esquema.sql`. **No los
+   corras en un proyecto nuevo:** algunos regresarían funciones a versiones
+   viejas.
+
+   | Archivo | Qué cambió |
    | --- | --- |
    | `vendedores.sql` | Cada prenda pertenece a un vendedor |
    | `bloqueo_id.sql` | Un id para cada bloqueo de una prenda |
@@ -81,9 +87,17 @@ Variables para el sitio publicado. **Nunca las subas al repositorio.**
    | `cobro_push.sql` | Cobros por notificación push y `registrar_pago` |
    | `archivar_prendas.sql` | Eliminar (archivar) prendas desde el panel |
 
-   Estos archivos **modifican** las tablas `prendas` y `pagos` y la función
-   `apartar_prenda`, que se crearon directo en Supabase y todavía no están en
-   el repositorio.
+   Si cambias la base, agrega el cambio como un archivo nuevo y vuelve a
+   exportar `esquema.sql` con:
+
+   ```bash
+   pg_dump "DIRECCIÓN_SESSION_POOLER_SIN_CONTRASEÑA" --schema-only \
+     --schema=public --no-owner --no-privileges -f supabase/esquema.sql
+   ```
+
+   Después quita las líneas `\restrict` y `\unrestrict` y el
+   `CREATE SCHEMA public`: el SQL Editor no entiende las primeras y el
+   esquema `public` ya existe en todo proyecto, así que darían error.
 
 2. **Fotos.** Crea en Storage un bucket público llamado `fotos`.
 3. **Entrada por correo.** En Authentication → URL Configuration, agrega
@@ -123,7 +137,7 @@ src/
   components/            Tarjeta, pago, bienvenida y transiciones
   lib/                   Supabase, cobros, validaciones y demo
   proxy.js               404 real para prendas que no existen
-supabase/                SQL para correr en Supabase
+supabase/                esquema.sql (la base completa) e historial de cambios
 scripts/                 Herramientas para pruebas y demos (solo locales)
 docs/comandos-demo.md    Comandos para preparar y reiniciar la demo
 ```
