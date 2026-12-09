@@ -101,11 +101,39 @@ update prendas
 
 ### Ver cómo están todas las prendas
 
+`archivada_en` con fecha = la prenda se eliminó desde el panel.
+
 ```sql
-select id, nombre, estado, bloqueada_hasta, cobro_id
+select id, nombre, estado, bloqueada_hasta, cobro_id, archivada_en
   from prendas
  order by id;
 ```
+
+---
+
+## 3b. Prendas eliminadas desde el panel
+
+El vendedor ya puede eliminar sus prendas en el panel con el botón
+**«Eliminar»** (no hace falta SQL). Solo aparece en prendas **disponibles**
+y nunca en la cuenta demo.
+
+Por dentro la prenda **no se borra**: se archiva (se le pone fecha en
+`archivada_en`), porque los pagos apuntan a ella. Ya no sale en el panel, su
+liga da «no encontrada» y nadie la puede apartar.
+
+Si una prenda que se está apartando no se deja eliminar, espera unos minutos:
+un apartado que venció solo se puede eliminar 5 minutos después, por si llega
+un pago con retraso.
+
+### Recuperar una prenda eliminada (desarchivar)
+
+Cambia `libreta-zxni` por el id de la prenda. **Nunca quites el `where`**.
+
+```sql
+update prendas set archivada_en = null where id = 'libreta-zxni';
+```
+
+Vuelve a salir en el panel y su liga funciona otra vez.
 
 ---
 

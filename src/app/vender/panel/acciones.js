@@ -7,7 +7,7 @@
 import { redirect } from "next/navigation";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { obtenerVendedor } from "../../../lib/sesion";
-import { esVendedorDemo } from "../../../lib/demo";
+import { esPrendaDeDemo, esVendedorDemo } from "../../../lib/demo";
 import { estadoVigente } from "../../../lib/prendas";
 import { validarTienda } from "../../../lib/validarTienda";
 
@@ -53,6 +53,75 @@ export async function guardarTienda(_estadoAnterior, formData) {
   }
 
   // De vuelta al panel (sin ?editar), que se vuelve a cargar con la tienda.
+  redirect("/vender/panel");
+}
+
+// ---------- Eliminar (archivar) una prenda ----------
+
+// Un bloqueo vencido solo se puede archivar si venció hace más de esto.
+const MARGEN_PAGO_TARDIO_MS = 5 * 60 * 1000;
+
+// «Eliminar» una prenda del vendedor. La fila NO se borra: se archiva
+// (archivada_en), porque pagos y cobros_push apuntan a ella. Archivada,
+// desaparece del panel, su liga da «no encontrada» y apartar_prenda la
+// rechaza (supabase/archivar_prendas.sql).
+export async function eliminarPrenda(formData) {
+  // El vendedor sale de la sesión verificada, nunca del formulario.
+  const vendedor = await obtenerVendedor();
+  if (!vendedor) {
+    redirect("/vender");
+  }
+
+  // La cuenta demo es compartida: nadie puede quitarle prendas, aunque
+  // llame esta acción a mano sin pasar por el panel. Se revisa por correo
+  // (esVendedorDemo) y también por id (DEMO_VENDEDOR_ID), por si acaso.
+  if (esVendedorDemo(vendedor) || esPrendaDeDemo(vendedor.id)) {
+    redirect("/vender/panel?aviso=eliminarDemo");
+  }
+
+  const prendaId = formData.get("prendaId");
+  if (typeof prendaId !== "string" || !prendaId || prendaId.length > 100) {
+    redirect("/vender/panel?aviso=eliminar");
+  }
+
+  // ¿Por qué un bloqueo vencido solo se archiva pasados 5 minutos?
+  // registrar_pago (el webhook) marca «apartada» cualquier prenda con
+  // estado = 'bloqueada', sin mirar si el bloqueo ya venció. Un pago puede
+  // avisar con retraso, justo después de que venció el bloqueo; si en ese
+  // momento la prenda ya estuviera archivada, el pago caería en una prenda
+  // que el vendedor ya no ve. Los 5 minutos dan tiempo a que llegue.
+  //
+  // Por la misma razón, al archivar la prenda también queda 'disponible' y
+  // sin bloqueada_hasta: si aun así llegara un pago tardísimo,
+  // registrar_pago ya no la encuentra 'bloqueada', no la aparta y anota el
+  // pago como 'prenda_no_disponible' (cobro_id y bloqueo_id se conservan
+  // para poder rastrearlo).
+  //
+  // Todo es UNA sola operación en la base: si alguien la está apartando en
+  // este instante, solo una de las dos gana. .select("id") dice qué filas
+  // cambió: si ninguna, no se archivó.
+  const ahora = new Date();
+  const limiteVencido = new Date(ahora.getTime() - MARGEN_PAGO_TARDIO_MS).toISOString();
+  const { data: archivada, error } = await obtenerSupabase()
+    .from("prendas")
+    .update({
+      archivada_en: ahora.toISOString(),
+      estado: "disponible",
+      bloqueada_hasta: null,
+    })
+    .eq("id", prendaId)
+    .eq("vendedor_id", vendedor.id)
+    .is("archivada_en", null)
+    .or(
+      `estado.eq.disponible,and(estado.eq.bloqueada,bloqueada_hasta.lt."${limiteVencido}")`
+    )
+    .select("id");
+
+  if (error || !archivada || archivada.length === 0) {
+    if (error) console.error("eliminarPrenda falló:", error.message);
+    redirect("/vender/panel?aviso=eliminar");
+  }
+
   redirect("/vender/panel");
 }
 

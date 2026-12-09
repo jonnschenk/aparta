@@ -20,6 +20,29 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Eliminar prendas
+
+El vendedor elimina sus propias prendas desde el panel (`/vender/panel`), con
+el botón **«Eliminar»** y una confirmación. Ya no hace falta hacerlo desde
+SQL. El botón solo aparece en prendas disponibles y nunca en la cuenta demo.
+
+Por dentro la fila **no se borra**: se archiva con la fecha en
+`archivada_en`, porque las tablas `pagos` y `cobros_push` apuntan a
+`prendas` y borrarla rompería el historial de pagos. Una prenda archivada no
+sale en el panel, su liga `/p/...` da «no encontrada» y `apartar_prenda` la
+rechaza.
+
+Antes de usarlo hay que correr una vez `supabase/archivar_prendas.sql` en
+Supabase → SQL Editor.
+
+Para desarchivar una prenda a mano (cambia el id):
+
+```sql
+update prendas set archivada_en = null where id = '...';
+```
+
+Más comandos para las demos en [docs/comandos-demo.md](docs/comandos-demo.md).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

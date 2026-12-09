@@ -17,12 +17,16 @@ async function leerPrenda(id) {
   try {
     const { data, error } = await obtenerSupabase()
       .from("prendas")
-      .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, vendedor_id")
+      .select(
+        "id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, vendedor_id, archivada_en"
+      )
       .eq("id", id)
       .maybeSingle();
 
     if (error) return null;
-    if (!data) return undefined;
+    // Una prenda archivada («eliminada» por su vendedor) cuenta como si no
+    // existiera: la liga da «no encontrada».
+    if (!data || data.archivada_en) return undefined;
 
     // La tienda del vendedor de ESTA prenda. Si no tiene o si falla la
     // consulta, la página igual se muestra (con «Tienda» genérico).

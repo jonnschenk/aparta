@@ -483,3 +483,32 @@
 .entradaDemo .botonSecundario {
   width: 100%;
 }
+
+/* ---------- Eliminar una prenda (BotonEliminar.js) ---------- */
+
+/* La pregunta «¿Eliminar…?» con sus dos botones, debajo de la liga. Usa el
+   aviso con «!» de tinta: sin rojo. */
+.confirmar {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+}
+
+.confirmar .aviso {
+  margin-top: 0;
+}
+
+/* El texto recibe el foco al preguntar; con teclado se marca en tinta. */
+.confirmar .aviso:focus {
+  outline: none;
+}
+
+.confirmar .aviso:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.botonSecundario:disabled {
+  color: var(--muted);
+  cursor: default;
+}
