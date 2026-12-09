@@ -229,7 +229,7 @@ export default function Panel({ searchParams }) {
   return (
     <main className={styles.pantalla}>
       <header className={styles.encabezado}>
-        <Link href="/" className={styles.marca}>
+        <Link href="/inicio" className={styles.marca}>
           Aparta
         </Link>
         {/* «Salir» es un formulario: así funciona aunque JavaScript no
