@@ -427,6 +427,21 @@
   outline-offset: 3px;
 }
 
+/* ---------- Pantallas grandes (desde 900px) ----------
+   En el celular no cambia nada. En pantallas grandes el conjunto se centra
+   (también en vertical) con hasta 520px de ancho sobre el fondo niebla,
+   para que no quede como una tira angosta arriba. El boleto, el QR, el
+   formulario y la animación no cambian: solo el contenedor. */
+@media (min-width: 900px) {
+  .pantalla {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 520px;
+    padding-bottom: 48px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .botonNotificar,
   .botonNotificar:active {
