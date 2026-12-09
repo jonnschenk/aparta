@@ -611,3 +611,13 @@
     animation: none;
   }
 }
+
+/* ---------- No encontrada (not-found.js) ---------- */
+
+.tituloNoEncontrada {
+  margin-top: 12px;
+}
+
+.accionesNoEncontrada {
+  margin-top: 32px;
+}
