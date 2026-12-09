@@ -80,7 +80,7 @@ async function Contenido({ searchParams }) {
   // nunca ve este formulario: su tienda se crea desde Supabase.
   if (tienda === undefined && !demo) {
     return (
-      <>
+      <div className={styles.columnaFormulario}>
         <h1 className={styles.titulo}>Tu tienda</h1>
         <p className={styles.texto}>
           Antes de publicar, ponle nombre a tu tienda. Es lo que verán tus
@@ -88,7 +88,7 @@ async function Contenido({ searchParams }) {
         </p>
         <p className={styles.correo}>{vendedor.correo}</p>
         <FormularioTienda />
-      </>
+      </div>
     );
   }
 
@@ -242,7 +242,7 @@ async function Contenido({ searchParams }) {
 
 export default function Panel({ searchParams }) {
   return (
-    <main className={styles.pantalla}>
+    <main className={`${styles.pantalla} ${styles.pantallaAncha}`}>
       <header className={styles.encabezado}>
         <Link href="/inicio" className={styles.marca}>
           Aparta

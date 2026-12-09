@@ -35,6 +35,9 @@
 
 /* «Aparta» como palabra: Poppins con los dos puntos de color al final. */
 .marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* área para tocar, cuando es enlace */
   font-family: var(--h), system-ui, sans-serif;
   font-size: 22px;
   font-weight: 500;
@@ -135,6 +138,9 @@
 }
 
 .liga {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* área para tocar de al menos 44 px */
   color: var(--ink);
   font-weight: 600;
   text-underline-offset: 3px;
@@ -278,6 +284,7 @@
 
 .filaPrenda {
   display: flex;
+  flex-wrap: wrap; /* en pantallas angostas el estado baja de línea */
   justify-content: space-between;
   gap: 8px;
   align-items: baseline;
@@ -330,7 +337,7 @@
 }
 
 .copiar {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 14px;
   font-size: 13px;
 }
@@ -486,10 +493,19 @@
 
 /* ---------- Eliminar una prenda (BotonEliminar.js) ---------- */
 
-/* La liga de cada prenda del panel, sola en su fila. */
+/* La columna de texto de la tarjeta puede encogerse (min-width: 0): sin
+   esto, una liga larga empuja la tarjeta fuera de la pantalla. */
+.prenda > div {
+  min-width: 0;
+}
+
+/* La liga de cada prenda del panel, sola en su fila. El padding le da
+   44 px de alto para tocarla sin cambiar cómo se ve. */
 .ligaPrenda {
   display: block;
-  margin-top: 8px;
+  margin-top: -4px;
+  padding: 12px 0;
+  line-height: 1.25;
 }
 
 /* Fila de acciones de la prenda: «Copiar liga» a la izquierda y «Eliminar»
@@ -620,4 +636,37 @@
 
 .accionesNoEncontrada {
   margin-top: 32px;
+}
+
+/* ---------- Panel en pantallas grandes ----------
+   Mobile first: todo lo de arriba es el celular. Desde 768px el panel
+   crece a 960px y las prendas pasan a una cuadrícula de 2 columnas. La
+   entrada y «Publicar» se quedan en su columna de 480px centrada. */
+@media (min-width: 768px) {
+  .pantallaAncha {
+    max-width: 960px;
+    padding: 40px 48px 64px;
+  }
+
+  .pantallaAncha .lista {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  /* Los formularios no se estiran: columna de 480px. */
+  .pantallaAncha .formulario,
+  .columnaFormulario {
+    max-width: 480px;
+  }
+
+  /* «Publicar prenda» a su ancho, no una barra de 960px. */
+  .pantallaAncha .publicar {
+    width: auto;
+    min-width: 240px;
+  }
+}
+
+/* Pantalla «Tu tienda» (primera vez): columna centrada de 480px. */
+.columnaFormulario {
+  margin-inline: auto;
 }
