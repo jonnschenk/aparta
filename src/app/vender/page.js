@@ -42,7 +42,7 @@ async function Entrada({ searchParams }) {
 
 export default function Vender({ searchParams }) {
   return (
-    <main className={styles.pantalla}>
+    <main id="contenido" tabIndex={-1} className={styles.pantalla}>
       <header className={styles.encabezado}>
         <Link href="/inicio" className={styles.marca}>
           Aparta

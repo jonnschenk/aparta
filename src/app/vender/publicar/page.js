@@ -24,7 +24,7 @@ async function SoloConSesion() {
 
 export default function Publicar() {
   return (
-    <main className={styles.pantalla}>
+    <main id="contenido" tabIndex={-1} className={styles.pantalla}>
       <header className={styles.encabezado}>
         <Link href="/vender/panel" className={styles.botonSecundario}>
           ← Tu panel
