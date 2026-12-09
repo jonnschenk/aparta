@@ -204,11 +204,20 @@ async function Contenido({ searchParams }) {
                     Talla {prenda.talla} · {pesos(prenda.precio)} · Anticipo{" "}
                     {pesos(prenda.anticipo)}
                   </p>
-                  <div className={styles.filaLiga}>
-                    <Link href={ruta} className={styles.urlPrenda}>
-                      {ruta}
-                    </Link>
+                  {/* La liga sola en su fila, para que se lea completa. */}
+                  <Link href={ruta} className={`${styles.urlPrenda} ${styles.ligaPrenda}`}>
+                    {ruta}
+                  </Link>
+                  {/* Debajo, las acciones: «Copiar liga» (la principal) a la
+                      izquierda y «Eliminar» (discreta) a la derecha, lejos
+                      una de otra para no tocarla por error. */}
+                  <div className={styles.accionesPrenda}>
                     <CopiarLiga ruta={ruta} />
+                    {/* Solo prendas disponibles, y nunca en la cuenta demo.
+                        La server action vuelve a revisar las dos cosas. */}
+                    {!demo && estado === "disponible" && (
+                      <BotonEliminar prendaId={prenda.id} nombre={prenda.nombre} />
+                    )}
                   </div>
                   {/* Solo la cuenta demo, y solo si hay un cobro vivo. Del
                       navegador solo viaja el id de la prenda: el cobro y el
@@ -220,11 +229,6 @@ async function Contenido({ searchParams }) {
                         Simular pago (demo)
                       </button>
                     </form>
-                  )}
-                  {/* Solo prendas disponibles, y nunca en la cuenta demo.
-                      La server action vuelve a revisar las dos cosas. */}
-                  {!demo && estado === "disponible" && (
-                    <BotonEliminar prendaId={prenda.id} nombre={prenda.nombre} />
                   )}
                 </div>
               </li>
