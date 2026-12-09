@@ -51,24 +51,37 @@
   gap: 16px;
 }
 
+/* Encabezado en rejilla: logo (o tienda) y «Tienda» en la primera fila; la
+   flecha de regresar, cuando aparece, en una segunda fila debajo del logo. */
 .encabezado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  row-gap: 8px;
   padding: 16px 24px 0;
 }
 
-/* Flecha de regresar y logo (o nombre de la tienda), juntos a la izquierda. */
-.inicioEncabezado {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+/* Con la flecha, el encabezado mide 48px más (fila de 40 + 8 de espacio):
+   la foto se achica eso mismo para que todo siga cabiendo sin scroll. */
+.pantalla:has(.regresar) {
+  --reserva: calc(20.375rem + 48px);
 }
 
-/* Flecha de regresar: círculo niebla de 40px dentro de un área para tocar
-   de 44px; el margen negativo deja el encabezado del mismo alto (40px) para
-   que la foto no se mueva. */
+/* En pantallas muy bajas (iPhone SE) la foto puede bajar a 11rem de ancho
+   en lugar de 12rem, para que la fila de la flecha no obligue al scroll. */
+.pantalla:has(.regresar) .marco {
+  width: min(
+    100%,
+    max(11rem, (100dvh - var(--reserva) - var(--aire-foto)) * 3 / 4)
+  );
+}
+
+/* Flecha de regresar: círculo niebla de 40px, alineado con el borde del
+   logo, dentro de un área para tocar de 44px (el margen negativo deja la
+   fila de 40px). */
 .regresar {
-  flex: none;
+  grid-column: 1;
+  justify-self: start;
   display: grid;
   place-items: center;
   width: 44px;
@@ -319,6 +332,10 @@
      (unos 10rem), sin pasar del ancho de su columna. */
   .marco {
     width: min(100%, max(16rem, (100dvh - 10rem) * 3 / 4));
+  }
+
+  .pantalla:has(.regresar) .marco {
+    width: min(100%, max(16rem, (100dvh - 10rem - 48px) * 3 / 4));
   }
 
   .detalle {

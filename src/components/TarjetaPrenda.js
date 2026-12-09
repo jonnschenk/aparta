@@ -38,36 +38,35 @@ export default function TarjetaPrenda({
     >
       <FondoPagina color="#ffffff" />
       <header className={styles.encabezado}>
-        <div className={styles.inicioEncabezado}>
-          {/* Flecha de regresar: en la prenda de ejemplo, a la portada; si
-              se llegó desde otra pantalla de Aparta, a esa. */}
-          <RegresarPrenda
-            porDefecto={logoDosPuntos ? "/inicio" : null}
-            className={styles.regresar}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path
-                d="M12.5 4.5 7 10l5.5 5.5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </RegresarPrenda>
-          {logoDosPuntos ? (
-            <LogoDosPuntos className={styles.logo} />
-          ) : (
-            // Mismo alto que el logo (40px) para que la foto no se mueva.
-            <div className={styles.tienda}>
-              <p className={styles.nombreTienda}>{tienda?.nombre || "Aparta"}</p>
-              {tienda?.instagram && (
-                <p className={styles.instagram}>@{tienda.instagram}</p>
-              )}
-            </div>
-          )}
-        </div>
+        {logoDosPuntos ? (
+          <LogoDosPuntos className={styles.logo} />
+        ) : (
+          // Mismo alto que el logo (40px) para que la foto no se mueva.
+          <div className={styles.tienda}>
+            <p className={styles.nombreTienda}>{tienda?.nombre || "Aparta"}</p>
+            {tienda?.instagram && (
+              <p className={styles.instagram}>@{tienda.instagram}</p>
+            )}
+          </div>
+        )}
         <span className={styles.etiqueta}>Tienda</span>
+        {/* Flecha de regresar, en su fila debajo del logo: en la prenda de
+            ejemplo, a la portada; si se llegó desde otra pantalla de
+            Aparta, a esa. */}
+        <RegresarPrenda
+          porDefecto={logoDosPuntos ? "/inicio" : null}
+          className={styles.regresar}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path
+              d="M12.5 4.5 7 10l5.5 5.5"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </RegresarPrenda>
       </header>
 
       {/* zonaFoto toma el espacio que sobra; el marco 3:4 cabe dentro. */}
