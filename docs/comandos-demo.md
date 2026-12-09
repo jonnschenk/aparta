@@ -45,6 +45,18 @@ Cambia `libreta-zxni` por el id de la prenda:
 PRENDA_ID=libreta-zxni node --env-file=.env.local scripts/simular-pago.mjs
 ```
 
+### Pago por notificación push (en lugar del QR)
+
+Primero toca **«Mandarme el cobro»** en la pantalla de pago. Luego:
+
+```
+TIPO=pn PRENDA_ID=libreta-zxni node --env-file=.env.local scripts/simular-pago.mjs
+```
+
+Sin `PRENDA_ID` usa `camiseta-negra`. Si dice «no tiene una notificación
+push en su bloqueo vigente», todavía no se mandó la notificación para ese
+apartado.
+
 ### Si la liga está abierta en Vercel (no en localhost)
 
 Agrega `URL_WEBHOOK` al principio:
