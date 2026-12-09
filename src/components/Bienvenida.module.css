@@ -14,13 +14,15 @@
   /* Exactamente una pantalla, fija: no hay nada que desplazar. Fija y no
      con overflow en <html>, porque Next guarda esta pantalla oculta al ir a
      /inicio y una regla global seguiría bloqueando el scroll de la portada.
-     Logo arriba, mensaje al centro, botón abajo. */
+     Logo arriba, mensaje al centro, botón abajo.
+     Si no cabe (letra grande, zoom al 200 %, celular en horizontal), se
+     desplaza por dentro: nunca recorta el botón. */
   position: fixed;
   inset: 0;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  overflow: hidden;
+  overflow-y: auto;
   overscroll-behavior: none;
   padding: max(24px, env(safe-area-inset-top)) 24px
     max(24px, env(safe-area-inset-bottom));
@@ -32,6 +34,7 @@
 /* Las letras del logo usan currentColor: aquí, tinta. */
 .logo {
   display: block;
+  flex: none; /* si la pantalla es baja, el logo no se aplasta */
   align-self: flex-start; /* sin esto el flex lo estira y queda centrado */
   width: auto;
   height: 44px;
@@ -39,22 +42,24 @@
 
 /* Tamaño del titular en una variable: la frase la usa para medir su ancho. */
 .contenido {
-  --titular: clamp(40px, min(12vw, 8dvh), 120px);
+  --titular: clamp(2.5rem, min(12vw, 8dvh), 7.5rem);
 
+  /* flex: 1 0 auto: llena el espacio libre para centrar el mensaje, pero
+     nunca se encoge; si no cabe, la pantalla se desplaza en lugar de
+     encimar o recortar el texto. */
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
   justify-content: center;
   width: 100%;
   max-width: 880px;
-  min-height: 0;
 }
 
 /* ---------- Tres niveles: etiqueta, titular, frase ---------- */
 
 /* 1. Etiqueta: chica, en mayúsculas y gris. */
 .etiqueta {
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.14em;
@@ -85,7 +90,7 @@
 .frase {
   max-width: calc(var(--titular) * 5.6);
   margin-top: 32px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.5;
   color: var(--muted);
   animation: sube 700ms var(--ease) 850ms both;
@@ -106,7 +111,7 @@
   background: var(--lima);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -144,7 +149,7 @@
 
   .frase {
     margin-top: 40px;
-    font-size: 20px;
+    font-size: 1.25rem;
   }
 }
 

@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import SaltarContenido from "../components/SaltarContenido";
 import "./globals.css";
 
 // Fuentes de dos puntos, servidas desde el propio sitio (licencias OFL en
@@ -23,7 +24,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="es-MX" className={`${poppins.variable} ${dmSans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SaltarContenido />
+        {children}
+      </body>
     </html>
   );
 }

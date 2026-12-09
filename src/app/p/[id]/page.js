@@ -1,6 +1,8 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Aparta from "../../../components/Aparta";
+import Transicion from "../../../components/Transicion";
+import CargandoPrenda from "../../../components/CargandoPrenda";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { estadoVigente } from "../../../lib/prendas";
 import { leerTienda } from "../../../lib/tiendas";
@@ -64,8 +66,12 @@ async function PrendaEnVivo({ params }) {
   }
   if (resultado === null) {
     return (
-      <main style={{ padding: 24 }}>
-        <p>No pude cargar la prenda. Intenta de nuevo en un momento.</p>
+      <main id="contenido" tabIndex={-1} style={{ padding: 24 }}>
+        <div role="alert">
+          <h1 style={{ fontSize: "1.25rem", fontWeight: 500 }}>
+            No pude cargar la prenda. Intenta de nuevo en un momento.
+          </h1>
+        </div>
       </main>
     );
   }
@@ -81,14 +87,10 @@ async function PrendaEnVivo({ params }) {
 
 export default function PaginaPrenda({ params }) {
   return (
-    <Suspense
-      fallback={
-        <main style={{ padding: 24 }}>
-          <p>Cargando…</p>
-        </main>
-      }
-    >
-      <PrendaEnVivo params={params} />
-    </Suspense>
+    <Transicion>
+      <Suspense fallback={<CargandoPrenda />}>
+        <PrendaEnVivo params={params} />
+      </Suspense>
+    </Transicion>
   );
 }

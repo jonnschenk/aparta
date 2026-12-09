@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Transicion from "../../../components/Transicion";
 import { redirect } from "next/navigation";
 import BotonEliminar from "../../../components/BotonEliminar";
 import CopiarLiga from "../../../components/CopiarLiga";
@@ -80,7 +81,7 @@ async function Contenido({ searchParams }) {
   // nunca ve este formulario: su tienda se crea desde Supabase.
   if (tienda === undefined && !demo) {
     return (
-      <>
+      <div className={styles.columnaFormulario}>
         <h1 className={styles.titulo}>Tu tienda</h1>
         <p className={styles.texto}>
           Antes de publicar, ponle nombre a tu tienda. Es lo que verán tus
@@ -88,7 +89,7 @@ async function Contenido({ searchParams }) {
         </p>
         <p className={styles.correo}>{vendedor.correo}</p>
         <FormularioTienda />
-      </>
+      </div>
     );
   }
 
@@ -151,7 +152,7 @@ async function Contenido({ searchParams }) {
             Publicada. Copia su liga y compártela en Instagram.
           </p>
           <div className={styles.filaLiga}>
-            <Link href={rutaNueva} className={styles.urlPrenda}>
+            <Link href={rutaNueva} transitionTypes={["nav-forward"]} className={styles.urlPrenda}>
               {rutaNueva}
             </Link>
             <CopiarLiga ruta={rutaNueva} />
@@ -160,7 +161,10 @@ async function Contenido({ searchParams }) {
       )}
 
       {tienda && (
-        <Link href="/vender/publicar" className={`${styles.boton} ${styles.publicar}`}>
+        <Link
+          href="/vender/publicar"
+          transitionTypes={["nav-forward"]}
+          className={`${styles.boton} ${styles.publicar}`}>
           Publicar prenda
         </Link>
       )}
@@ -205,7 +209,10 @@ async function Contenido({ searchParams }) {
                     {pesos(prenda.anticipo)}
                   </p>
                   {/* La liga sola en su fila, para que se lea completa. */}
-                  <Link href={ruta} className={`${styles.urlPrenda} ${styles.ligaPrenda}`}>
+                  <Link
+                    href={ruta}
+                    transitionTypes={["nav-forward"]}
+                    className={`${styles.urlPrenda} ${styles.ligaPrenda}`}>
                     {ruta}
                   </Link>
                   {/* Debajo, las acciones: «Copiar liga» (la principal) a la
@@ -242,23 +249,25 @@ async function Contenido({ searchParams }) {
 
 export default function Panel({ searchParams }) {
   return (
-    <main className={styles.pantalla}>
-      <header className={styles.encabezado}>
-        <Link href="/inicio" className={styles.marca}>
-          Aparta
-        </Link>
-        {/* «Salir» es un formulario: así funciona aunque JavaScript no
-            haya cargado todavía. */}
-        <form action={salir}>
-          <button type="submit" className={styles.botonSecundario}>
-            Salir
-          </button>
-        </form>
-      </header>
+    <Transicion>
+      <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${styles.pantallaAncha}`}>
+        <header className={styles.encabezado}>
+          <Link href="/inicio" transitionTypes={["nav-back"]} className={styles.marca}>
+            Aparta
+          </Link>
+          {/* «Salir» es un formulario: así funciona aunque JavaScript no
+              haya cargado todavía. */}
+          <form action={salir}>
+            <button type="submit" className={styles.botonSecundario}>
+              Salir
+            </button>
+          </form>
+        </header>
 
-      <Suspense fallback={<p className={styles.texto}>Cargando tus prendas…</p>}>
-        <Contenido searchParams={searchParams} />
-      </Suspense>
-    </main>
+        <Suspense fallback={<p className={styles.texto}>Cargando tus prendas…</p>}>
+          <Contenido searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </Transicion>
   );
 }
