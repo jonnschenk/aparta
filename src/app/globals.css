@@ -10,19 +10,73 @@ body {
   font-family: var(--b), system-ui, sans-serif;
 }
 
-/* ---------- Cambio de pantalla (View Transitions) ----------
-   Cada enlace marca su navegación con un tipo (Transicion.js y Aparta.js):
-   "nav-forward" (más adentro: a /inicio, al panel, al pago) o "nav-back"
-   (de regreso). Como una app: la pantalla que sale se va rápido hacia un
-   lado y se apaga; la que entra llega del otro lado y frena suave al final
-   (curva que desacelera). La salida termina casi cuando empieza la entrada,
-   así las dos pantallas no se ven encimadas. Solo se anima opacidad y
-   posición, que el navegador mueve sin repintar: se ve fluido aun en
-   celulares modestos. En navegadores sin soporte, el cambio es directo. */
+/* ---------- Cambio de pantalla entre rutas (EnlacePantalla.js) ----------
+   En dos tiempos, como una app, y sin que las pantallas coincidan:
+   1. «pantalla-sale»: el contenido de la pantalla actual se apaga y se
+      recorre un poco hacia el lado contrario (180ms; responde en cuanto se toca).
+   2. Ya que se fue, cambia la ruta y el contenido nuevo entra desde el lado
+      de la dirección (data-nav en <html>), frenando suave al final y
+      escalonado de arriba hacia abajo.
+   Solo se anima opacidad y posición, que el navegador mueve sin repintar:
+   se ve fluido aun en celulares modestos. Se anima el contenido (los hijos
+   de #contenido), no el fondo de la pantalla.
+   La tarjeta de la prenda (data-entrada-propia) usa su propia entrada. */
 :root {
   --salida: cubic-bezier(0.4, 0, 1, 1);
   --llegada: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+#contenido.pantalla-sale > * {
+  animation: 180ms cubic-bezier(0.2, 0, 0.4, 1) forwards contenido-sale;
+}
+html[data-nav="atras"] #contenido.pantalla-sale > * {
+  --hacia: 24px;
+}
+
+html[data-nav] #contenido:not(.pantalla-sale):not([data-entrada-propia]) > * {
+  --desde: 40px;
+  animation:
+    300ms ease-out both contenido-aparece,
+    560ms var(--llegada) both contenido-llega;
+}
+html[data-nav="atras"] #contenido:not(.pantalla-sale):not([data-entrada-propia]) > * {
+  --desde: -40px;
+}
+html[data-nav] #contenido:not(.pantalla-sale):not([data-entrada-propia]) > :nth-child(2) {
+  animation-delay: 50ms;
+}
+html[data-nav] #contenido:not(.pantalla-sale):not([data-entrada-propia]) > :nth-child(3) {
+  animation-delay: 100ms;
+}
+html[data-nav] #contenido:not(.pantalla-sale):not([data-entrada-propia]) > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+
+@keyframes contenido-sale {
+  to {
+    opacity: 0;
+    translate: var(--hacia, -24px);
+  }
+}
+@keyframes contenido-aparece {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes contenido-llega {
+  from {
+    translate: var(--desde);
+  }
+  to {
+    translate: 0;
+  }
+}
+
+/* ---------- Tarjeta y pago (View Transitions, Aparta.js) ----------
+   Dentro de la página de la prenda, el paso de la tarjeta al pago marca su
+   cambio con un tipo: "nav-forward" (hacia el pago) o "nav-back" (de
+   regreso). La pantalla que sale se va rápido y la que entra llega del otro
+   lado. En navegadores sin soporte, el cambio es directo. */
 
 ::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back) {

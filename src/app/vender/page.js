@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import Transicion from "../../components/Transicion";
+import EnlacePantalla from "../../components/EnlacePantalla";
 import { redirect } from "next/navigation";
 import FormularioLiga from "../../components/FormularioLiga";
 import { obtenerVendedor } from "../../lib/sesion";
@@ -43,24 +42,22 @@ async function Entrada({ searchParams }) {
 
 export default function Vender({ searchParams }) {
   return (
-    <Transicion>
-      <main id="contenido" tabIndex={-1} className={styles.pantalla}>
-        <header className={styles.encabezado}>
-          <Link href="/inicio" transitionTypes={["nav-back"]} className={styles.marca}>
-            Aparta
-          </Link>
-          <span className={styles.etiqueta}>Vendedores</span>
-        </header>
+    <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+      <header className={styles.encabezado}>
+        <EnlacePantalla direccion="atras" href="/inicio" className={styles.marca}>
+          Aparta
+        </EnlacePantalla>
+        <span className={styles.etiqueta}>Vendedores</span>
+      </header>
 
-        <h1 className={styles.titulo}>Entra a tu panel</h1>
-        <p className={styles.texto}>
-          Sin contraseña: te mandamos una liga a tu correo y con ella entras.
-        </p>
+      <h1 className={styles.titulo}>Entra a tu panel</h1>
+      <p className={styles.texto}>
+        Sin contraseña: te mandamos una liga a tu correo y con ella entras.
+      </p>
 
-        <Suspense fallback={<p className={styles.texto}>Cargando…</p>}>
-          <Entrada searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </Transicion>
+      <Suspense fallback={<p className={styles.texto}>Cargando…</p>}>
+        <Entrada searchParams={searchParams} />
+      </Suspense>
+    </main>
   );
 }

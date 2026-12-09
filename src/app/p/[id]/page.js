@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Aparta from "../../../components/Aparta";
-import Transicion from "../../../components/Transicion";
 import CargandoPrenda from "../../../components/CargandoPrenda";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { estadoVigente } from "../../../lib/prendas";
@@ -87,10 +86,8 @@ async function PrendaEnVivo({ params }) {
 
 export default function PaginaPrenda({ params }) {
   return (
-    <Transicion>
-      <Suspense fallback={<CargandoPrenda />}>
-        <PrendaEnVivo params={params} />
-      </Suspense>
-    </Transicion>
+    <Suspense fallback={<CargandoPrenda />}>
+      <PrendaEnVivo params={params} />
+    </Suspense>
   );
 }
