@@ -1,10 +1,29 @@
 /* Ajustes propios de la portada (/inicio). Lo compartido con las pantallas
-   del vendedor vive en sitio.module.css y no se toca aquí. */
+   del vendedor vive en sitio.module.css y no se toca aquí.
+   Mobile first: lo de arriba es el celular; desde 768px, dos columnas. */
 
-/* Columna a lo alto de la pantalla: así las acciones pueden irse al fondo. */
-.portada {
+/* Celular: una columna de al menos una pantalla (min-height de .pantalla).
+   Encabezado arriba, título y pasos al centro, y los botones abajo, al
+   alcance del pulgar.
+   Los selectores con la clase repetida (.portada.portada) ganan siempre a
+   los de sitio.module.css, sin importar en qué orden cargue cada archivo. */
+.portada.portada {
   display: flex;
   flex-direction: column;
+  padding-bottom: calc(48px + env(safe-area-inset-bottom));
+}
+
+.cuerpo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Si la pantalla es baja y no cabe todo, los botones solo quedan después
+   de los pasos (la página hace scroll): nunca se enciman. */
+.acciones.acciones {
+  margin-top: 8px;
 }
 
 /* Botón de regresar: flecha en círculo + «Aparta», en un solo enlace. */
@@ -40,13 +59,54 @@
   outline-offset: 3px;
 }
 
-/* En el celular, «Soy vendedor» y «Ver prenda de ejemplo» van al fondo, al
-   alcance del pulgar, como en una app. Si la pantalla es baja y no cabe
-   todo, simplemente quedan después de los pasos. */
-@media (max-width: 767px) {
-  .acciones {
-    margin-top: auto;
-    padding-bottom: env(safe-area-inset-bottom);
+/* Desde 768px: contenedor de hasta 1040px en dos columnas. Título y botones
+   a la izquierda, los tres pasos a la derecha, todo centrado en vertical
+   (las filas «1fr» de arriba y abajo reparten el espacio que sobra). */
+@media (min-width: 768px) {
+  .portada.portada {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto auto 1fr;
+    grid-template-areas:
+      "encabezado encabezado"
+      ".          pasos"
+      "titulo     pasos"
+      "acciones   pasos"
+      ".          pasos";
+    column-gap: 64px;
+    max-width: 1040px;
+    padding: 40px 48px calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .portada > header {
+    grid-area: encabezado;
+  }
+
+  /* El contenedor del celular «desaparece»: sus hijos se acomodan solos. */
+  .cuerpo {
+    display: contents;
+  }
+
+  .titulo.titulo {
+    grid-area: titulo;
+    font-size: clamp(2.25rem, 4vw, 3rem);
+  }
+
+  .pasos.pasos {
+    grid-area: pasos;
+    align-self: center;
+    margin: 0;
+  }
+
+  .acciones.acciones {
+    grid-area: acciones;
+    justify-items: start;
+    margin-top: 32px;
+  }
+
+  .acciones > a:first-child {
+    width: auto;
+    min-width: 240px;
   }
 }
 

@@ -40,18 +40,25 @@ export default function Inicio() {
           </Link>
         </header>
 
-        <h1 className={styles.titulo}>Aparta: se aparta cuando se paga.</h1>
-        <ol className={styles.pasos}>
-          <li className={styles.paso}>
-            El vendedor publica su prenda y comparte su liga.
-          </li>
-          <li className={styles.paso}>
-            El comprador la aparta y paga el anticipo con CoDi.
-          </li>
-          <li className={styles.paso}>
-            La pieza queda apartada solo cuando el pago llega.
-          </li>
-        </ol>
+        {/* En el celular, título y pasos van al centro de la pantalla; en
+            escritorio este contenedor desaparece (display: contents) y cada
+            parte toma su lugar en la cuadrícula de dos columnas. */}
+        <div className={inicio.cuerpo}>
+          <h1 className={`${styles.titulo} ${inicio.titulo}`}>
+            Aparta: se aparta cuando se paga.
+          </h1>
+          <ol className={`${styles.pasos} ${inicio.pasos}`}>
+            <li className={styles.paso}>
+              El vendedor publica su prenda y comparte su liga.
+            </li>
+            <li className={styles.paso}>
+              El comprador la aparta y paga el anticipo con CoDi.
+            </li>
+            <li className={styles.paso}>
+              La pieza queda apartada solo cuando el pago llega.
+            </li>
+          </ol>
+        </div>
 
         <div className={`${styles.acciones} ${inicio.acciones}`}>
           <Link href="/vender" className={styles.boton}>
