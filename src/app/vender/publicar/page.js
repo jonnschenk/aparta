@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Transicion from "../../../components/Transicion";
 import { redirect } from "next/navigation";
 import FormularioPublicar from "../../../components/FormularioPublicar";
 import { obtenerVendedor } from "../../../lib/sesion";
@@ -24,22 +25,28 @@ async function SoloConSesion() {
 
 export default function Publicar() {
   return (
-    <main id="contenido" tabIndex={-1} className={styles.pantalla}>
-      <header className={styles.encabezado}>
-        <Link href="/vender/panel" className={styles.botonSecundario}>
-          ← Tu panel
-        </Link>
-        <span className={styles.etiqueta}>Publicar</span>
-      </header>
+    <Transicion>
+      <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+        <header className={styles.encabezado}>
+          <Link
+            href="/vender/panel"
+            transitionTypes={["nav-back"]}
+            className={styles.botonSecundario}
+          >
+            ← Tu panel
+          </Link>
+          <span className={styles.etiqueta}>Publicar</span>
+        </header>
 
-      <h1 className={styles.titulo}>Publica una prenda</h1>
-      <p className={styles.texto}>
-        Al terminar te damos su liga para compartirla.
-      </p>
+        <h1 className={styles.titulo}>Publica una prenda</h1>
+        <p className={styles.texto}>
+          Al terminar te damos su liga para compartirla.
+        </p>
 
-      <Suspense fallback={<p className={styles.texto}>Cargando…</p>}>
-        <SoloConSesion />
-      </Suspense>
-    </main>
+        <Suspense fallback={<p className={styles.texto}>Cargando…</p>}>
+          <SoloConSesion />
+        </Suspense>
+      </main>
+    </Transicion>
   );
 }
