@@ -1,6 +1,7 @@
 import { ViewTransition } from "react";
 import tarjeta from "./TarjetaPrenda.module.css";
 import styles from "./CargandoPrenda.module.css";
+import FondoPagina from "./FondoPagina";
 
 // Lo que se ve mientras llega la prenda (se lee en vivo de la base). Usa el
 // mismo armazón que TarjetaPrenda (fondo blanco, encabezado, marco 3:4 de
@@ -12,6 +13,7 @@ export default function CargandoPrenda() {
   return (
     <ViewTransition exit="cargando-sale" default="none">
       <main id="contenido" tabIndex={-1} className={tarjeta.pantalla}>
+        <FondoPagina color="#ffffff" />
         <p role="status" className={styles.oculto}>
           Cargando la prenda…
         </p>

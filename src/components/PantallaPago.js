@@ -12,6 +12,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { pesos } from "../lib/formato";
 import NotificarCobro, { useNotificarCobro } from "./NotificarCobro";
+import FondoPagina from "./FondoPagina";
 import styles from "./PantallaPago.module.css";
 
 const CADA_CUANTO_PREGUNTAR_MS = 3000;
@@ -124,6 +125,7 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
 
   return (
     <main id="contenido" tabIndex={-1} className={styles.pantalla}>
+      <FondoPagina color="#eef1f2" />
       <button
         type="button"
         className={styles.volver}

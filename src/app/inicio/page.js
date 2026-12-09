@@ -1,6 +1,7 @@
 import EnlacePantalla from "../../components/EnlacePantalla";
 import styles from "../sitio.module.css";
 import inicio from "./inicio.module.css";
+import FondoPagina from "../../components/FondoPagina";
 
 // La portada de Aparta, a la que se llega desde la bienvenida («/»). No lee
 // nada de la base ni de la sesión, así que es totalmente estática.
@@ -9,6 +10,7 @@ import inicio from "./inicio.module.css";
 export default function Inicio() {
   return (
     <main id="contenido" tabIndex={-1} className={`${styles.pantalla} ${inicio.portada}`}>
+      <FondoPagina color="#eef1f2" />
       <header className={styles.encabezado}>
         {/* Flecha y «Aparta» son un solo enlace: tocar cualquiera de los
             dos regresa a la bienvenida. */}

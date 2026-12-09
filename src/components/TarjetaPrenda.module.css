@@ -51,9 +51,70 @@
   gap: 16px;
 }
 
+/* Encabezado en rejilla: logo (o tienda) y «Tienda» en la primera fila; la
+   flecha de regresar, cuando aparece, en una segunda fila debajo del logo.
+   El espacio entre filas es el mismo que hay de la flecha a la foto
+   (--aire-foto): la flecha queda centrada entre el logo y la foto. */
 .encabezado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
+  row-gap: var(--aire-foto);
   padding: 16px 24px 0;
+}
+
+/* Con la flecha, el encabezado crece su fila (40px) más el espacio de
+   arriba: la foto se achica eso mismo para que todo siga cabiendo sin
+   scroll. */
+.pantalla:has(.regresar) {
+  --reserva: calc(20.375rem + 40px + var(--aire-foto));
+}
+
+/* En pantallas muy bajas (iPhone SE) la foto puede bajar a 10rem de ancho
+   en lugar de 12rem, para que la fila de la flecha no obligue al scroll. */
+.pantalla:has(.regresar) .marco {
+  width: min(
+    100%,
+    max(10rem, (100dvh - var(--reserva) - var(--aire-foto)) * 3 / 4)
+  );
+}
+
+/* Flecha de regresar: círculo niebla de 40px, alineado con el borde del
+   logo, dentro de un área para tocar de 44px (el margen negativo deja la
+   fila de 40px). */
+.regresar {
+  grid-column: 1;
+  justify-self: start;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  margin: -2px 0 -2px -2px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+
+.regresar::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--mist);
+  transition: transform 0.3s var(--spring);
+}
+
+.regresar svg {
+  position: relative;
+}
+
+.regresar:active::before {
+  transform: scale(0.92);
+}
+
+.regresar:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
 }
 
 /* Logotipo de dos puntos al tamaño del header de la agencia (59 x 40). Las
@@ -276,6 +337,17 @@
     width: min(100%, max(16rem, (100dvh - 10rem) * 3 / 4));
   }
 
+  .pantalla:has(.regresar) .marco {
+    width: min(100%, max(16rem, (100dvh - 10rem - 40px - var(--aire-foto)) * 3 / 4));
+  }
+
+  /* Con la flecha, la foto empieza arriba de su columna, a la misma
+     distancia de la flecha que la flecha del logo: queda centrada. */
+  .pantalla:has(.regresar) .zonaFoto {
+    align-self: start;
+    margin-top: var(--aire-foto);
+  }
+
   .detalle {
     flex: none;
     align-self: center;
@@ -292,6 +364,12 @@
   .boton,
   .boton:hover,
   .boton:active {
+    transition: none;
+    transform: none;
+  }
+
+  .regresar::before,
+  .regresar:active::before {
     transition: none;
     transform: none;
   }
