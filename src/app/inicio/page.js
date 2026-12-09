@@ -1,17 +1,43 @@
 import { ViewTransition } from "react";
 import Link from "next/link";
 import styles from "../sitio.module.css";
+import inicio from "./inicio.module.css";
 
 // La portada de Aparta, a la que se llega desde la bienvenida («/»). No lee
 // nada de la base ni de la sesión, así que es totalmente estática.
-// Entra deslizándose desde la derecha con la animación «nav-forward» que ya
-// vive en globals.css; cualquier otra navegación no anima nada.
+// Entra deslizándose desde la derecha («nav-forward») y, al regresar a la
+// bienvenida, sale hacia la derecha («nav-back»); las dos animaciones ya
+// viven en globals.css. Cualquier otra navegación no anima nada.
 export default function Inicio() {
   return (
-    <ViewTransition enter={{ "nav-forward": "nav-forward", default: "none" }} default="none">
-      <main className={styles.pantalla}>
+    <ViewTransition
+      enter={{ "nav-forward": "nav-forward", default: "none" }}
+      exit={{ "nav-back": "nav-back", default: "none" }}
+      default="none"
+    >
+      <main className={`${styles.pantalla} ${inicio.portada}`}>
         <header className={styles.encabezado}>
-          <span className={styles.marca}>Aparta</span>
+          {/* Flecha y «Aparta» son un solo enlace: tocar cualquiera de los
+              dos regresa a la bienvenida. */}
+          <Link
+            href="/"
+            transitionTypes={["nav-back"]}
+            className={inicio.regresar}
+            aria-label="Aparta: regresar a la bienvenida"
+          >
+            <span className={inicio.flecha} aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                <path
+                  d="M12.5 4.5 7 10l5.5 5.5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span className={styles.marca}>Aparta</span>
+          </Link>
         </header>
 
         <h1 className={styles.titulo}>Aparta: se aparta cuando se paga.</h1>
@@ -27,7 +53,7 @@ export default function Inicio() {
           </li>
         </ol>
 
-        <div className={styles.acciones}>
+        <div className={`${styles.acciones} ${inicio.acciones}`}>
           <Link href="/vender" className={styles.boton}>
             Soy vendedor
           </Link>
