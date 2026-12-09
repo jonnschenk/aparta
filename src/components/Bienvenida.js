@@ -3,7 +3,8 @@ import Link from "next/link";
 import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./Bienvenida.module.css";
 
-// Pantalla de bienvenida de dos puntos: ocupa toda la pantalla, sin scroll,
+// Pantalla de bienvenida de dos puntos (el logo ya dice el nombre, así que
+// la etiqueta solo dice a qué se dedica): ocupa toda la pantalla, sin scroll,
 // como el arranque de una app. «Probar Aparta» cambia a /inicio con el
 // deslizamiento «nav-forward» que ya vive en globals.css (sin tocarlo).
 // Componente de servidor: la animación de entrada es solo CSS.
@@ -16,16 +17,7 @@ export default function Bienvenida() {
         <LogoDosPuntos className={styles.logo} />
 
         <div className={styles.contenido}>
-          <p className={styles.etiqueta}>
-            <span className={styles.puntos} aria-hidden="true">
-              <span className={styles.puntoLima} />
-              <span className={styles.puntoCian} />
-            </span>
-            <span>
-              <span className={styles.nombre}>dos puntos</span> · diseño UX y
-              desarrollo
-            </span>
-          </p>
+          <p className={styles.etiqueta}>Diseño UX y desarrollo</p>
 
           <h1 id="bienvenida-titulo" className={styles.titulo}>
             {PALABRAS.map((palabra, i) => (

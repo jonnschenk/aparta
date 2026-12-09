@@ -1,13 +1,13 @@
-/* Bienvenida de dos puntos: tinta a todo el ancho, texto blanco y lima solo
-   como fondo del botón (con texto en tinta). Curvas de la agencia:
-   --ease para el titular y --spring para el botón. */
+/* Bienvenida de dos puntos, en la paleta clara de la app: fondo niebla
+   (igual que la portada), tinta en el titular, gris en lo secundario y lima
+   solo como fondo del botón (con texto en tinta). Curvas de la agencia:
+   --ease para los textos y --spring para el botón. */
 
 .bienvenida {
   --ink: #2c363e;
   --lima: #c2e900;
-  --cian: #08e7eb;
-  --white: #ffffff;
-  --line: #d5dbdf;
+  --mist: #eef1f2;
+  --muted: #5b656c;
   --ease: cubic-bezier(0.65, 0, 0.35, 1);
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -24,21 +24,23 @@
   overscroll-behavior: none;
   padding: max(24px, env(safe-area-inset-top)) 24px
     max(24px, env(safe-area-inset-bottom));
-  background: var(--ink);
-  color: var(--white);
+  background: var(--mist);
+  color: var(--ink);
   font-family: var(--b), system-ui, sans-serif;
 }
 
-/* Las letras del logo usan currentColor: aquí, blanco. */
+/* Las letras del logo usan currentColor: aquí, tinta. */
 .logo {
   display: block;
   align-self: flex-start; /* sin esto el flex lo estira y queda centrado */
   width: auto;
   height: 44px;
-  color: var(--white);
 }
 
+/* Tamaño del titular en una variable: la frase la usa para medir su ancho. */
 .contenido {
+  --titular: clamp(40px, min(12vw, 8dvh), 120px);
+
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -48,56 +50,24 @@
   min-height: 0;
 }
 
-/* ---------- Texto pequeño con los dos puntos ---------- */
+/* ---------- Tres niveles: etiqueta, titular, frase ---------- */
 
+/* 1. Etiqueta: chica, en mayúsculas y gris. */
 .etiqueta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--line);
+  color: var(--muted);
+  animation: sube 700ms var(--ease) 200ms both;
 }
 
-/* El nombre de la agencia siempre va en minúsculas. */
-.nombre {
-  text-transform: none;
-}
-
-.puntos {
-  flex: none;
-  display: grid;
-  gap: 4px;
-}
-
-.puntoLima,
-.puntoCian {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  animation: pulso 900ms var(--spring) both;
-}
-
-.puntoLima {
-  background: var(--lima);
-  animation-delay: 150ms;
-}
-
-.puntoCian {
-  background: var(--cian);
-  animation-delay: 300ms;
-}
-
-/* ---------- Titular ---------- */
-
+/* 2. Titular: el protagonista. */
 .titulo {
-  margin-top: 20px;
+  margin-top: 28px;
   font-family: var(--h), system-ui, sans-serif;
-  font-size: clamp(40px, min(12vw, 8dvh), 120px);
+  font-size: var(--titular);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -110,11 +80,15 @@
   animation-delay: calc(400ms + var(--i) * 140ms);
 }
 
+/* 3. Frase: termina más o menos donde termina «Lo complejo:» (unas 5.6
+   veces el tamaño del titular), para no salirse del bloque de arriba. */
 .frase {
-  max-width: 34ch;
-  margin-top: 20px;
+  max-width: calc(var(--titular) * 5.6);
+  margin-top: 32px;
   font-size: 17px;
   line-height: 1.5;
+  color: var(--muted);
+  animation: sube 700ms var(--ease) 850ms both;
 }
 
 /* ---------- Botón: misma píldora que .boton de sitio.module.css ---------- */
@@ -137,16 +111,15 @@
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.3s var(--spring);
-  animation: entra 700ms var(--spring) 1000ms both;
+  animation: entra 700ms var(--spring) 1100ms both;
 }
 
 .boton:active {
   transform: scale(0.97);
 }
 
-/* Anillo blanco: el de tinta no se vería sobre el fondo tinta. */
 .boton:focus-visible {
-  outline: 2px solid var(--white);
+  outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -165,22 +138,13 @@
     height: 52px;
   }
 
-  .frase {
-    font-size: 20px;
+  .titulo {
+    margin-top: 36px;
   }
-}
 
-@keyframes pulso {
-  0% {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.6);
-  }
-  100% {
-    transform: scale(1);
+  .frase {
+    margin-top: 40px;
+    font-size: 20px;
   }
 }
 
@@ -202,9 +166,9 @@
 
 /* Sin movimiento: todo aparece en su lugar desde el inicio. */
 @media (prefers-reduced-motion: reduce) {
-  .puntoLima,
-  .puntoCian,
+  .etiqueta,
   .palabra,
+  .frase,
   .boton {
     animation: none;
   }
