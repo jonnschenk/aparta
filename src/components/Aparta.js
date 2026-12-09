@@ -9,16 +9,10 @@ import {
 } from "react";
 import TarjetaPrenda from "./TarjetaPrenda";
 import PantallaPago from "./PantallaPago";
+import { DESLIZAR } from "./Transicion";
 
-// Cómo se desliza cada pantalla al entrar y salir. "nav-forward" (hacia el
-// pago) va a la izquierda; "nav-back" (de regreso a la prenda), a la derecha.
-// Cualquier otro cambio (un aviso, el botón cargando) no anima nada.
-// Las animaciones viven en globals.css (::view-transition-…).
-const DESLIZAR = {
-  enter: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
-  exit: { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" },
-  default: "none",
-};
+// La tarjeta y el pago se deslizan como cualquier cambio de pantalla
+// (Transicion.js): "nav-forward" hacia el pago, "nav-back" de regreso.
 
 export default function Aparta({ prenda, tienda = null, logoDosPuntos = false }) {
   const [vista, setVista] = useState("prenda");

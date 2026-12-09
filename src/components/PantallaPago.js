@@ -123,7 +123,7 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   }
 
   return (
-    <main className={styles.pantalla}>
+    <main id="contenido" tabIndex={-1} className={styles.pantalla}>
       <button
         type="button"
         className={styles.volver}

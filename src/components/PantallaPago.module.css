@@ -49,7 +49,7 @@
   position: absolute;
   top: 38px;
   right: 24px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.12em;
@@ -78,7 +78,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100px;
+  min-height: 100px; /* crece si la letra es más grande */
   border: 1px solid var(--line);
   border-top: 1px dashed var(--line);
   border-radius: 0 0 24px 24px;
@@ -122,7 +122,7 @@
 /* El monto, en Poppins 500 con el interletraje apretado de los titulares. */
 .monto {
   font-family: var(--h), system-ui, sans-serif;
-  font-size: 60px;
+  font-size: 3.75rem;
   line-height: 1;
   font-weight: 500;
   letter-spacing: -0.04em;
@@ -130,7 +130,7 @@
 
 .concepto {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -142,19 +142,19 @@
   margin-top: 36px;
   border: 2px dashed var(--line);
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
 /* El reloj en DM Sans con números de ancho fijo, para que no tiemble. */
 .tiempo {
-  font-size: 28px;
+  font-size: 1.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .suave {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -162,7 +162,7 @@
   max-width: 260px;
   margin: 32px auto 0;
   text-align: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -227,7 +227,7 @@
 .boletoPagado .talon {
   z-index: 1;
   width: 88%;
-  height: 96px;
+  min-height: 96px;
   margin: -56px auto 0;
   border-top: 1px dashed var(--line);
   border-radius: 0 0 20px 20px;
@@ -243,7 +243,7 @@
   align-items: center;
   gap: 8px;
   font-family: var(--h), system-ui, sans-serif;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -256,7 +256,7 @@
 
 .esTuya {
   font-family: var(--h), system-ui, sans-serif;
-  font-size: 30px;
+  font-size: 1.875rem;
   font-weight: 500;
   line-height: 1.15;
   letter-spacing: -0.03em;
@@ -265,7 +265,7 @@
 .resto {
   max-width: 300px;
   margin: 10px auto 0;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--muted);
 }
@@ -298,12 +298,12 @@
 .notificarTexto {
   margin-bottom: 8px;
   text-align: center;
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.45;
 }
 
 .etiquetaCampo {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -311,31 +311,32 @@
   width: 100%;
   min-height: 52px;
   padding: 0 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted); /* 3:1 o más, para ver dónde escribir */
   border-radius: 16px;
   background: var(--white);
   color: var(--ink);
   font: inherit;
-  font-size: 16px; /* 16px evita que el iPhone haga zoom al escribir */
+  font-size: 1rem; /* 1rem (16px) evita que el iPhone haga zoom al escribir */
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
 
 .ayudaCampo {
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
 .botonNotificar {
   width: 100%;
-  height: 52px;
+  min-height: 52px;
+  padding: 8px 24px;
   margin-top: 8px;
   border: 0;
   border-radius: 999px;
   background: var(--lima);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.35s var(--spring);
@@ -363,7 +364,7 @@
   background: var(--white);
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -376,7 +377,7 @@
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -385,7 +386,7 @@
 
 .notificarListo {
   text-align: center;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -398,7 +399,7 @@
   display: flex;
   gap: 6px;
   align-items: baseline;
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 
@@ -407,12 +408,12 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 14px;
-  height: 14px;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
   background: var(--ink);
   color: var(--white);
-  font-size: 10px;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
   transform: translateY(2px);
@@ -425,6 +426,21 @@
 .qr:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
+}
+
+/* ---------- Pantallas grandes (desde 900px) ----------
+   En el celular no cambia nada. En pantallas grandes el conjunto se centra
+   (también en vertical) con hasta 520px de ancho sobre el fondo niebla,
+   para que no quede como una tira angosta arriba. El boleto, el QR, el
+   formulario y la animación no cambian: solo el contenedor. */
+@media (min-width: 900px) {
+  .pantalla {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 520px;
+    padding-bottom: 48px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import Transicion from "./Transicion";
 import Link from "next/link";
 import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./Bienvenida.module.css";
@@ -6,19 +6,20 @@ import styles from "./Bienvenida.module.css";
 // Pantalla de bienvenida de dos puntos (el logo ya dice el nombre, así que
 // la etiqueta solo dice a qué se dedica): ocupa toda la pantalla, sin scroll,
 // como el arranque de una app. «Probar Aparta» cambia a /inicio con el
-// deslizamiento «nav-forward» que ya vive en globals.css (sin tocarlo); al
-// regresar desde /inicio, entra con «nav-back».
+// deslizamiento «nav-forward» (Transicion.js); al regresar desde /inicio,
+// entra con «nav-back».
 // Componente de servidor: la animación de entrada es solo CSS.
 const PALABRAS = ["Lo", "complejo:", "simple."];
 
 export default function Bienvenida() {
   return (
-    <ViewTransition
-      enter={{ "nav-back": "nav-back", default: "none" }}
-      exit={{ "nav-forward": "nav-forward", default: "none" }}
-      default="none"
-    >
-      <section className={styles.bienvenida} aria-labelledby="bienvenida-titulo">
+    <Transicion>
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className={styles.bienvenida}
+        aria-labelledby="bienvenida-titulo"
+      >
         <LogoDosPuntos className={styles.logo} />
 
         <div className={styles.contenido}>
@@ -48,7 +49,7 @@ export default function Bienvenida() {
         >
           Probar Aparta
         </Link>
-      </section>
-    </ViewTransition>
+      </main>
+    </Transicion>
   );
 }

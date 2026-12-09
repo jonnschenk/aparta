@@ -10,34 +10,55 @@ body {
   font-family: var(--b), system-ui, sans-serif;
 }
 
-/* ---------- Paso entre la tarjeta y el pago (View Transitions) ----------
-   Aparta.js marca cada cambio con un tipo: "nav-forward" (hacia el pago) o
-   "nav-back" (de regreso). La pantalla que sale se va 60px hacia un lado
-   desvaneciéndose y la que entra llega desde el otro. Curva de dos puntos
-   (--ease de la agencia). En navegadores sin soporte, el cambio es directo. */
-::view-transition-old(.nav-forward) {
-  --desliz: -60px;
+/* ---------- Cambio de pantalla (View Transitions) ----------
+   Cada enlace marca su navegación con un tipo (Transicion.js y Aparta.js):
+   "nav-forward" (más adentro: a /inicio, al panel, al pago) o "nav-back"
+   (de regreso). Como una app: la pantalla que sale se va rápido hacia un
+   lado y se apaga; la que entra llega del otro lado y frena suave al final
+   (curva que desacelera). La salida termina casi cuando empieza la entrada,
+   así las dos pantallas no se ven encimadas. Solo se anima opacidad y
+   posición, que el navegador mueve sin repintar: se ve fluido aun en
+   celulares modestos. En navegadores sin soporte, el cambio es directo. */
+:root {
+  --salida: cubic-bezier(0.4, 0, 1, 1);
+  --llegada: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back) {
   animation:
-    150ms ease-in both desvanece reverse,
-    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza reverse;
+    160ms var(--salida) both desvanece reverse,
+    260ms var(--salida) both desliza reverse;
+}
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back) {
+  animation:
+    260ms ease-out 110ms both desvanece,
+    520ms var(--llegada) 110ms both desliza;
+}
+::view-transition-old(.nav-forward) {
+  --desliz: -32px;
 }
 ::view-transition-new(.nav-forward) {
-  --desliz: 60px;
-  animation:
-    210ms ease-out 150ms both desvanece,
-    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza;
+  --desliz: 48px;
 }
 ::view-transition-old(.nav-back) {
-  --desliz: 60px;
-  animation:
-    150ms ease-in both desvanece reverse,
-    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza reverse;
+  --desliz: 32px;
 }
 ::view-transition-new(.nav-back) {
-  --desliz: -60px;
-  animation:
-    210ms ease-out 150ms both desvanece,
-    400ms cubic-bezier(0.65, 0, 0.35, 1) both desliza;
+  --desliz: -48px;
+}
+
+/* Al llegar la prenda, su silueta de carga (CargandoPrenda.js) se
+   desvanece rápido mientras la tarjeta entra con su propia animación. */
+::view-transition-old(.cargando-sale) {
+  animation: 180ms ease-out both desvanece reverse;
+}
+
+/* La capa de la transición no se queda con los toques: un clic durante la
+   animación llega a la página. */
+::view-transition {
+  pointer-events: none;
 }
 
 @keyframes desvanece {
@@ -110,8 +131,50 @@ body {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
-  ::view-transition-group(*) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
   }
+}
+
+/* ---------- «Saltar al contenido» (SaltarContenido.js) ----------
+   Fuera de la pantalla hasta que recibe el foco con el teclado; entonces
+   aparece arriba a la izquierda, encima de todo (también de la bienvenida,
+   que es fija). */
+.saltar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1000;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #2c363e;
+  color: #ffffff;
+  font-family: var(--b), system-ui, sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(calc(-100% - 24px));
+}
+
+.saltar:focus {
+  transform: none;
+  outline: 2px solid #2c363e;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .saltar {
+    transition: transform 0.2s ease-out;
+  }
+}
+
+/* El <main> recibe el foco al saltar (tabIndex -1), pero no es un control:
+   no lleva anillo. */
+#contenido:focus {
+  outline: none;
 }
