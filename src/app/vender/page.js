@@ -44,7 +44,7 @@ export default function Vender({ searchParams }) {
   return (
     <main className={styles.pantalla}>
       <header className={styles.encabezado}>
-        <Link href="/" className={styles.marca}>
+        <Link href="/inicio" className={styles.marca}>
           Aparta
         </Link>
         <span className={styles.etiqueta}>Vendedores</span>
