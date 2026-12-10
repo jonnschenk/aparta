@@ -1,5 +1,5 @@
 /* Pantalla de pago con la identidad de dos puntos (docs/marca.md del sitio
-   de la agencia): como en su dirección «modular», el boleto es una tarjeta
+   de la marca dos puntos): como en su dirección «modular», el boleto es una tarjeta
    blanca sobre fondo niebla. Poppins 500 en titulares, DM Sans en texto. */
 
 /* Con esta pantalla, el fondo de la página es niebla. */
@@ -8,7 +8,7 @@
 }
 
 .pantalla {
-  /* Colores de dos puntos (los mismos tokens de base.css de la agencia). */
+  /* Colores de dos puntos (los mismos tokens de base.css de la marca dos puntos). */
   --ink: #2c363e;
   --white: #ffffff;
   --mist: #eef1f2;

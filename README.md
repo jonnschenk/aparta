@@ -2,9 +2,9 @@
 
 **Aparta una prenda solo cuando el pago llega.**
 
-Aparta es el primer producto de **dos puntos**, agencia de diseño UX y
-desarrollo. Ayuda a quien vende ropa por Instagram a dejar de perder ventas
-por mensajes de «me la apartas» que nunca se pagan.
+Aparta ayuda a quien vende ropa por Instagram a dejar de perder ventas por
+mensajes de «me la apartas» que nunca se pagan. La demo usa una tienda de
+ejemplo llamada **dos puntos**.
 
 - **Sitio:** https://aparta-xi.vercel.app
 - **Prenda de ejemplo:** https://aparta-xi.vercel.app/p/camiseta-negra
@@ -124,7 +124,7 @@ pagar, usa `scripts/simular-pago.mjs`.
 ```
 src/
   app/
-    page.js              Bienvenida de dos puntos (/)
+    page.js              Bienvenida de la tienda de ejemplo dos puntos (/)
     inicio/              Portada de Aparta (/inicio)
     p/[id]/              Página pública de una prenda: apartar y pagar
     vender/              Entrada, panel y publicar del vendedor

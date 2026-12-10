@@ -3,10 +3,11 @@ import LogoDosPuntos from "./LogoDosPuntos";
 import styles from "./Bienvenida.module.css";
 import FondoPagina from "./FondoPagina";
 
-// Pantalla de bienvenida de dos puntos (el logo ya dice el nombre, así que
-// la etiqueta solo dice a qué se dedica): ocupa toda la pantalla, sin scroll,
-// como el arranque de una app. «Probar Aparta» cambia a /inicio con
-// EnlacePantalla: primero se va esta pantalla y después entra la portada.
+// Pantalla de bienvenida de dos puntos, la tienda de ejemplo de la demo (el
+// logo ya dice el nombre, así que la etiqueta aclara que es de ejemplo):
+// ocupa toda la pantalla, sin scroll, como el arranque de una app.
+// «Probar Aparta» cambia a /inicio con EnlacePantalla: primero se va esta
+// pantalla y después entra la portada.
 // Componente de servidor: la animación de entrada es solo CSS.
 const PALABRAS = ["Lo", "complejo:", "simple."];
 
@@ -22,7 +23,7 @@ export default function Bienvenida() {
       <LogoDosPuntos className={styles.logo} />
 
       <div className={styles.contenido}>
-        <p className={styles.etiqueta}>Diseño UX y desarrollo</p>
+        <p className={styles.etiqueta}>Tienda de ejemplo</p>
 
         <h1 id="bienvenida-titulo" className={styles.titulo}>
           {PALABRAS.map((palabra, i) => (
@@ -36,8 +37,8 @@ export default function Bienvenida() {
         </h1>
 
         <p className={styles.frase}>
-          Aparta es nuestro primer producto: ayuda a quien vende por
-          Instagram a apartar una pieza solo cuando el pago llega.
+          Esta tienda de ejemplo usa Aparta: apartas una pieza solo
+          cuando el pago llega.
         </p>
       </div>
 
