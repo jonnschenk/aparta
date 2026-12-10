@@ -48,8 +48,27 @@ export default function FormularioLiga({ errorInicial = "" }) {
         </p>
       )}
 
-      <button type="submit" className={styles.boton} disabled={enviando}>
-        {enviando ? "Enviando…" : "Enviarme la liga"}
+      <button
+        type="submit"
+        className={styles.boton}
+        disabled={enviando}
+        aria-busy={enviando}
+      >
+        {enviando ? (
+          <>
+            {/* Mientras se manda la liga, el loader va DENTRO del botón:
+                los dos puntos de la marca laten, igual que en «Apartar».
+                El texto lo lee el lector de pantalla; se ve solo si la
+                persona pidió reducir el movimiento. */}
+            <span className={styles.puntos} aria-hidden="true">
+              <span />
+              <span />
+            </span>
+            <span className={styles.textoEspera}>Enviando tu liga…</span>
+          </>
+        ) : (
+          "Enviarme la liga"
+        )}
       </button>
     </form>
   );

@@ -824,3 +824,73 @@
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
+
+/* ---------- Botón esperando (aria-busy) ----------
+   El mismo loader que «Apartar» en la tarjeta: el botón pasa a tinta y los
+   dos puntos de la marca laten dentro, uno tras otro. Va al final para
+   ganarle a .boton:disabled (el botón está desactivado mientras espera). */
+.boton[aria-busy="true"] {
+  gap: 10px;
+  background: var(--ink);
+  color: var(--white);
+  cursor: progress;
+  transition: background 0.25s;
+}
+
+/* Los dos puntos en vertical, como en el logo: lima arriba, cian abajo. */
+.puntos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.puntos > span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--lima);
+  animation: latido 0.9s var(--spring) infinite alternate;
+}
+
+.puntos > span + span {
+  background: var(--cian);
+  animation-delay: 0.3s;
+}
+
+@keyframes latido {
+  from {
+    scale: 1;
+  }
+  to {
+    scale: 0.45;
+  }
+}
+
+/* El texto de espera solo lo oye el lector de pantalla (no ocupa lugar). */
+.textoEspera {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Sin movimiento: los puntos quedan quietos y el texto se ve junto a ellos. */
+@media (prefers-reduced-motion: reduce) {
+  .puntos > span {
+    animation: none;
+  }
+
+  .textoEspera {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+  }
+}

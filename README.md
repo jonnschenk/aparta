@@ -12,13 +12,19 @@ ejemplo llamada **dos puntos**.
 ## Cómo funciona
 
 1. **El vendedor publica su prenda.** Entra con su correo, sin contraseña,
-   sube la foto, el precio y el anticipo, y recibe una liga para compartir
-   en Instagram.
-2. **El comprador abre la liga y toca «Apartar».** Paga el anticipo con
-   CoDi: escanea el QR o recibe la notificación en la app de su banco.
+   sube la foto y el precio, elige cómo le pueden pagar (solo anticipo,
+   solo pago completo o las dos) y recibe una liga para compartir en
+   Instagram.
+2. **El comprador abre la liga y elige cómo pagar.** «Apartar con…» paga
+   el anticipo y «Pagar completo…» paga el precio total. Paga con CoDi:
+   escanea el QR o recibe la notificación en la app de su banco.
 3. **La prenda queda apartada solo cuando el pago llega.** Mientras tanto,
    la prenda se guarda 12 minutos para que nadie más la tome. Si nadie
    paga, se libera sola.
+4. **El comprador recibe un comprobante con un código de entrega.** Al
+   recibir la prenda se lo muestra a quien vende, que lo confirma en su
+   panel. Así los dos tienen constancia de que la prenda llegó a la persona
+   que pagó.
 
 ## Con qué está hecho
 
@@ -131,8 +137,10 @@ src/
     vender/              Entrada, panel y publicar del vendedor
     api/
       apartar/           Bloquea la prenda y crea el cobro con QR
+                         (anticipo o pago completo)
       notificar/         Manda el cobro como notificación push
-      estado/            La pantalla de pago pregunta si ya se pagó
+      estado/            La pantalla de pago pregunta si ya se pagó y
+                         recibe el comprobante
       webhook/           Recibe de Pey el aviso de pago
     auth/confirm/        Abre la sesión desde la liga del correo
   components/            Tarjeta, pago, bienvenida y transiciones
@@ -150,6 +158,11 @@ docs/comandos-demo.md    Comandos para preparar y reiniciar la demo
 - Cada conexión tiene un máximo de 5 intentos de apartar cada 10 minutos,
   porque cada intento puede crear un cobro real.
 - El aviso de pago solo se acepta si viene firmado por Pey.
+- El monto de cada cobro sale de la base de datos, nunca del navegador:
+  el navegador solo dice si quiere pagar anticipo o completo.
+- El código de entrega solo lo recibe el navegador que creó el cobro.
+- Al confirmar una entrega hay un máximo de 5 intentos fallidos por prenda
+  cada 10 minutos, así que el código no se puede adivinar probando.
 - Las claves secretas solo se usan en el servidor.
 - `scripts/liga-entrada.mjs` crea ligas de entrada a **cualquier** cuenta:
   córrelo solo en tu computadora y nunca compartas la liga.
@@ -169,6 +182,49 @@ docs/comandos-demo.md    Comandos para preparar y reiniciar la demo
 Todos los comandos para simular pagos, liberar prendas, reiniciar la cuenta
 demo y entrar sin esperar el correo están en
 [docs/comandos-demo.md](docs/comandos-demo.md).
+
+### Pago completo y código de entrega
+
+**Formas de pago.** Al publicar, el vendedor contesta «¿Cómo te pueden
+pagar?»: **Las dos** (la opción por defecto), **Solo anticipo** o **Solo
+pago completo**. Se guarda en `modo_pago`. El anticipo solo se pide si la
+opción lo incluye. Con «Solo pago completo», la columna `anticipo` guarda
+el mismo valor que el precio.
+
+**Qué ve el comprador.** Según `modo_pago`, la prenda muestra uno o dos
+botones: «Apartar con {anticipo}» y «Pagar completo {precio}». Si hay dos,
+el de apartar es el principal. Al tocar uno, el servidor revisa que la
+prenda acepte esa forma de pago y crea el cobro por el anticipo o por el
+precio. En la misma operación guarda el tipo (`tipo_pago`) y el monto
+cobrado (`monto_cobro`). `registrar_pago` compara lo que se pagó contra
+`monto_cobro`: si alguien paga menos, la prenda no se aparta.
+
+**El estado no cambia.** Una prenda pagada completa sigue con
+`estado = 'apartada'`, igual que con anticipo. Lo que dice que ya está
+vendida es `tipo_pago = 'completo'`.
+
+**Comprobante.** Cuando llega el pago, la base genera un código de
+entrega de 4 caracteres (`codigo_entrega`), sin letras que se confundan
+como 0/O o 1/I. La pantalla de pago dice **«Apartada»** (anticipo) o
+**«Pagada»** (completo) y muestra el comprobante: prenda, talla, monto
+pagado, fecha y hora, folio y el código en grande, con un botón para
+copiarlo. El comprobante se guarda en el navegador del comprador: si
+vuelve a abrir la liga, lo ve otra vez.
+
+**Entrega.** En el panel, una prenda pagada aparece **«Por entregar»**,
+con «Anticipo pagado» o «Pagada completa». Al entregar, el vendedor
+escribe el código que le muestra el comprador (sin importar mayúsculas ni
+espacios) y toca **«Confirmar entrega»**. Si coincide, se guarda la fecha
+en `entregada_en` y la prenda pasa a **«Entregada el {fecha}»**. Si no,
+dice «El código no coincide». CoDi no permite revertir pagos, así que el
+código es la constancia de que la prenda se entregó a quien pagó.
+
+La cuenta demo también puede confirmar entregas. **«Simular pago (demo)»**
+paga lo que se cobró (anticipo o completo), y **«Reiniciar demo»** borra
+también el tipo, el monto, el código y la entrega.
+
+Las prendas pagadas antes de `pago_completo.sql` no tienen código: siguen
+diciendo «Apartada» y no muestran el campo de entrega.
 
 ### Eliminar prendas
 
