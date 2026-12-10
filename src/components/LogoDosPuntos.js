@@ -1,5 +1,5 @@
 // Logotipo de dos puntos, copiado tal cual de src/components/Logo.astro del
-// sitio de la agencia (exportado del Figma de Brayan). No se redibuja ni se
+// sitio de la marca (exportado del Figma de Brayan). No se redibuja ni se
 // "mejora": solo se coloca. Las letras usan currentColor (tinta en fondo
 // claro); los círculos van en lima (la «d») y cian (la «p»), siempre.
 export default function LogoDosPuntos({ className }) {

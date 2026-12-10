@@ -1,5 +1,5 @@
 /* Tarjeta de la prenda con la identidad de dos puntos (docs/marca.md del
-   sitio de la agencia): tinta, blanco y niebla; lima y cian solo como
+   sitio de la marca dos puntos): tinta, blanco y niebla; lima y cian solo como
    acento; Poppins 500 en titulares y DM Sans en texto. */
 
 /* Con la tarjeta en pantalla, el fondo de la página es blanco (la marca no
@@ -14,7 +14,7 @@
    página hace scroll y el botón «Apartar» nunca queda recortado.
    Antes era height: 100dvh con container-type: size, que recortaba. */
 .pantalla {
-  /* Colores de dos puntos (los mismos tokens de base.css de la agencia). */
+  /* Colores de dos puntos (los mismos tokens de base.css de la marca dos puntos). */
   --ink: #2c363e;
   --lima: #c2e900;
   --cian: #08e7eb;
@@ -117,7 +117,7 @@
   outline-offset: 1px;
 }
 
-/* Logotipo de dos puntos al tamaño del header de la agencia (59 x 40). Las
+/* Logotipo de dos puntos al tamaño del header del sitio de la marca (59 x 40). Las
    letras toman el color del texto (tinta). */
 .logo {
   display: block;
@@ -277,7 +277,7 @@
   color: var(--muted);
 }
 
-/* Aviso: la marca no tiene rojo. Como en el formulario de la agencia, el
+/* Aviso: la marca no tiene rojo. Como en el formulario del sitio de la marca, el
    aviso lleva un punto en tinta con «!», así no depende solo del color. */
 .mensaje {
   display: flex;
@@ -378,7 +378,7 @@
 /* ---------- Animaciones ---------- */
 
 /* Entrada (solo la primera vez que se abre la página): como el sitio de la
-   agencia, cada parte sube 24px y aparece, una tras otra (90ms entre cada
+   marca, cada parte sube 24px y aparece, una tras otra (90ms entre cada
    una). fill-mode «backwards»: al terminar, cada elemento vuelve a sus
    propios estilos y no choca con el rebote del botón. */
 @keyframes aparece-subir {
