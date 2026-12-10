@@ -1,4 +1,5 @@
 import { pesos } from "../lib/formato";
+import { permiteTipo } from "../lib/prendas";
 import LogoDosPuntos from "./LogoDosPuntos";
 import FondoPagina from "./FondoPagina";
 import RegresarPrenda from "./RegresarPrenda";
@@ -9,8 +10,10 @@ export default function TarjetaPrenda({
   tienda = null,
   // true solo si la prenda es de la cuenta demo (lo decide el servidor).
   logoDosPuntos = false,
+  // Se llama con "anticipo" o "completo".
   onApartar,
-  cargando,
+  // null, o el tipo cuyo cobro se está generando.
+  cargando = null,
   mensaje,
   animarEntrada = false,
 }) {
@@ -22,9 +25,25 @@ export default function TarjetaPrenda({
       ? "Alguien la está apartando. Puedes intentar en unos minutos."
       : "";
 
-  let textoBoton = `Apartar con ${pesos(prenda.anticipo)}`;
-  if (apartada) {
-    textoBoton = "Apartada";
+  // Qué botones lleva, según cómo deja pagar el vendedor (modo_pago).
+  const conAnticipo = permiteTipo(prenda.modoPago, "anticipo");
+  const conCompleto = permiteTipo(prenda.modoPago, "completo");
+  const ocupado = Boolean(cargando) || apartada;
+
+  // Mientras se genera el cobro: los dos puntos de la marca laten. El
+  // texto lo lee el lector de pantalla; se ve solo si la persona pidió
+  // reducir el movimiento.
+  function contenido(tipo, texto) {
+    if (cargando !== tipo) return texto;
+    return (
+      <>
+        <span className={styles.puntos} aria-hidden="true">
+          <span />
+          <span />
+        </span>
+        <span className={styles.textoEspera}>Generando tu cobro…</span>
+      </>
+    );
   }
 
   const aviso = mensaje || avisoBloqueo;
@@ -85,34 +104,52 @@ export default function TarjetaPrenda({
           <span>Talla {prenda.talla}</span>
           <span>MXN</span>
         </div>
-        <button
-          type="button"
-          className={styles.boton}
-          onClick={onApartar}
-          disabled={cargando || apartada}
-          aria-busy={cargando}
-        >
-          {cargando ? (
-            <>
-              {/* Mientras se genera el cobro: los dos puntos de la marca
-                  laten. El texto lo lee el lector de pantalla; se ve solo
-                  si la persona pidió reducir el movimiento. */}
-              <span className={styles.puntos} aria-hidden="true">
-                <span />
-                <span />
-              </span>
-              <span className={styles.textoEspera}>Generando tu cobro…</span>
-            </>
-          ) : (
-            textoBoton
-          )}
-        </button>
+        {apartada ? (
+          <button type="button" className={styles.boton} disabled>
+            Apartada
+          </button>
+        ) : (
+          <>
+            {/* «Apartar» es el principal (lima). Si también se puede pagar
+                completo, ese va debajo como secundario; si es la única
+                forma, es el principal. */}
+            {conAnticipo && (
+              <button
+                type="button"
+                className={styles.boton}
+                onClick={() => onApartar("anticipo")}
+                disabled={ocupado}
+                aria-busy={cargando === "anticipo"}
+              >
+                {contenido("anticipo", `Apartar con ${pesos(prenda.anticipo)}`)}
+              </button>
+            )}
+            {conCompleto && (
+              <button
+                type="button"
+                className={conAnticipo ? styles.botonSecundario : styles.boton}
+                onClick={() => onApartar("completo")}
+                disabled={ocupado}
+                aria-busy={cargando === "completo"}
+              >
+                {contenido("completo", `Pagar completo ${pesos(prenda.precio)}`)}
+              </button>
+            )}
+          </>
+        )}
         {aviso && (
           <p className={styles.mensaje} role="alert">
             {aviso}
           </p>
         )}
-        <p className={styles.nota}>El resto se acuerda con quien vende.</p>
+        {/* El resto solo existe con anticipo. */}
+        {conAnticipo && (
+          <p className={styles.nota}>
+            {conCompleto
+              ? "Con anticipo, el resto se acuerda con quien vende."
+              : "El resto se acuerda con quien vende."}
+          </p>
+        )}
       </section>
     </main>
   );

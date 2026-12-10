@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { conceptoSeguro, obtenerIp } from "../../../lib/cobros";
+import { TIPOS_PAGO, permiteTipo } from "../../../lib/prendas";
 
 const PEY_QR_URL = "https://api.pey.mx/codi/qr";
 // El QR vive 10 minutos, pero la prenda se guarda 12: así nadie más puede
@@ -25,6 +26,8 @@ async function liberar(supabase, prendaId, bloqueoId) {
       bloqueada_hasta: null,
       cobro_id: null,
       bloqueo_id: null,
+      tipo_pago: null,
+      monto_cobro: null,
     })
     .eq("id", prendaId)
     .eq("bloqueo_id", bloqueoId);
@@ -69,15 +72,20 @@ export async function POST(request) {
     );
   }
 
-  // 1) Que prenda quieren apartar. Del navegador solo aceptamos el id.
-  let prendaId;
+  // 1) Que prenda quieren apartar y como quieren pagar. Del navegador solo
+  //    aceptamos el id y el tipo ("anticipo" o "completo"); el monto NUNCA
+  //    viene de aqui: sale de la base segun el tipo.
+  let prendaId, tipo;
   try {
-    ({ prendaId } = await request.json());
+    ({ prendaId, tipo = "anticipo" } = await request.json());
   } catch {
     return NextResponse.json({ error: "Petición inválida" }, { status: 400 });
   }
   if (typeof prendaId !== "string" || prendaId.length === 0 || prendaId.length > 100) {
     return NextResponse.json({ error: "Falta la prenda" }, { status: 400 });
+  }
+  if (!TIPOS_PAGO.includes(tipo)) {
+    return NextResponse.json({ error: "Forma de pago inválida" }, { status: 400 });
   }
 
   // 2) Bloquear la prenda. La funcion de la base lo hace en UNA sola
@@ -110,7 +118,20 @@ export async function POST(request) {
     );
   }
 
-  // 3) Crear el cobro en Pey. El monto sale de la base de datos, nunca del navegador.
+  // ¿La prenda deja pagar asi? Se revisa con la fila recien bloqueada (la
+  // misma que da el monto). Si no, se suelta el bloqueo y se responde 400.
+  if (!permiteTipo(prenda.modo_pago, tipo)) {
+    await liberar(supabase, prenda.id, prenda.bloqueo_id);
+    return NextResponse.json(
+      { error: "Esta prenda no acepta esa forma de pago" },
+      { status: 400 }
+    );
+  }
+
+  // 3) Crear el cobro en Pey. El monto sale de la base de datos, nunca del
+  //    navegador: el precio si es pago completo, el anticipo si no.
+  const completo = tipo === "completo";
+  const monto = Number(completo ? prenda.precio : prenda.anticipo);
   let respuesta;
   try {
     respuesta = await fetch(PEY_QR_URL, {
@@ -120,8 +141,8 @@ export async function POST(request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: Number(prenda.anticipo),
-        concept: conceptoSeguro(`Anticipo ${prenda.nombre}`),
+        amount: monto,
+        concept: conceptoSeguro(`${completo ? "Pago" : "Anticipo"} ${prenda.nombre}`),
         expiration: SEGUNDOS_DEL_QR,
         numRef: "1",
       }),
@@ -147,13 +168,15 @@ export async function POST(request) {
     );
   }
 
-  // 4) Guardar que cobro pertenece a esta prenda (el webhook lo usara).
+  // 4) Guardar que cobro pertenece a esta prenda (el webhook lo usara), y
+  //    en el MISMO cambio el tipo y el monto cobrado: registrar_pago compara
+  //    lo pagado contra monto_cobro, y nunca queda un cobro sin su monto.
   //    Solo si el bloqueo sigue siendo nuestro y aun no tiene cobro.
   //    .select() hace que Supabase nos diga que filas cambio: si no cambio
   //    ninguna, el cobro NO quedo ligado aunque no haya "error".
   const { data: ligada, error: errorGuardar } = await supabase
     .from("prendas")
-    .update({ cobro_id: datos.id })
+    .update({ cobro_id: datos.id, tipo_pago: tipo, monto_cobro: monto })
     .eq("id", prenda.id)
     .eq("estado", "bloqueada")
     .eq("bloqueo_id", prenda.bloqueo_id)
@@ -172,5 +195,9 @@ export async function POST(request) {
     qrString: datos.qrString,
     // El reloj de la pantalla muestra lo que dura el QR, no el bloqueo.
     segundosRestantes: SEGUNDOS_DEL_QR,
+    // Para que la pantalla de pago diga «Anticipo de…» o «Pago de…» con el
+    // monto que de verdad se cobró.
+    tipo,
+    monto,
   });
 }

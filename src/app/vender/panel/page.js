@@ -4,6 +4,7 @@ import EnlacePantalla from "../../../components/EnlacePantalla";
 import { redirect } from "next/navigation";
 import BotonEliminar from "../../../components/BotonEliminar";
 import CopiarLiga from "../../../components/CopiarLiga";
+import EntregaPrenda from "../../../components/EntregaPrenda";
 import FormularioTienda from "../../../components/FormularioTienda";
 import { obtenerSupabase } from "../../../lib/supabase";
 import { obtenerVendedor } from "../../../lib/sesion";
@@ -11,6 +12,7 @@ import { estadoVigente } from "../../../lib/prendas";
 import { leerTienda } from "../../../lib/tiendas";
 import { esVendedorDemo } from "../../../lib/demo";
 import { pesos } from "../../../lib/formato";
+import { fechaYHora } from "../../../lib/comprobante";
 import { salir } from "../acciones";
 import { reiniciarDemo, simularPago } from "./acciones";
 import styles from "../../sitio.module.css";
@@ -23,6 +25,23 @@ const NOMBRE_ESTADO = {
   bloqueada: "Apartando…",
   apartada: "Apartada",
 };
+
+// Cómo cobra la prenda, para la línea de datos.
+function textoCobro(prenda) {
+  const modo = prenda.modo_pago ?? "anticipo";
+  if (modo === "completo") return "Solo pago completo";
+  if (modo === "ambos") return `Anticipo ${pesos(prenda.anticipo)} o pago completo`;
+  return `Anticipo ${pesos(prenda.anticipo)}`;
+}
+
+// El estado que se muestra. Una prenda pagada (estado «apartada») con
+// código de entrega está «Por entregar» hasta que el vendedor confirma; las
+// pagadas antes de pago_completo.sql no tienen código y siguen «Apartada».
+function nombreEstado(estado, prenda) {
+  if (estado === "apartada" && prenda.entregada_en) return "Entregada";
+  if (estado === "apartada" && prenda.codigo_entrega) return "Por entregar";
+  return NOMBRE_ESTADO[estado] ?? estado;
+}
 
 // Los únicos avisos que el panel sabe mostrar desde la URL (?aviso=...).
 const AVISOS = {
@@ -41,7 +60,10 @@ const AVISOS = {
 async function leerPrendasDe(vendedorId) {
   const { data, error } = await obtenerSupabase()
     .from("prendas")
-    .select("id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, cobro_id")
+    .select(
+      "id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, cobro_id, " +
+        "modo_pago, tipo_pago, monto_cobro, codigo_entrega, entregada_en"
+    )
     .eq("vendedor_id", vendedorId)
     .is("archivada_en", null)
     .order("nombre");
@@ -185,6 +207,9 @@ async function Contenido({ searchParams }) {
           {prendas.map((prenda) => {
             const estado = estadoVigente(prenda);
             const ruta = `/p/${encodeURIComponent(prenda.id)}`;
+            // Pagada (con código): se puede entregar o ya se entregó.
+            const pagada = estado === "apartada" && Boolean(prenda.codigo_entrega);
+            const montoPagado = Number(prenda.monto_cobro ?? prenda.anticipo);
             return (
               <li key={prenda.id} className={styles.prenda}>
                 {/* La foto es decorativa aquí: el nombre ya va al lado. */}
@@ -201,13 +226,20 @@ async function Contenido({ searchParams }) {
                         estado === "apartada" ? styles.estadoApartada : ""
                       }`}
                     >
-                      {NOMBRE_ESTADO[estado] ?? estado}
+                      {nombreEstado(estado, prenda)}
                     </span>
                   </div>
                   <p className={styles.datos}>
-                    Talla {prenda.talla} · {pesos(prenda.precio)} · Anticipo{" "}
-                    {pesos(prenda.anticipo)}
+                    Talla {prenda.talla} · {pesos(prenda.precio)} · {textoCobro(prenda)}
                   </p>
+                  {/* Qué se pagó, con el monto de la base. */}
+                  {pagada && (
+                    <p className={styles.tipoPagado}>
+                      {prenda.tipo_pago === "completo" ? "Pagada completa" : "Anticipo pagado"}
+                      {" · "}
+                      {pesos(montoPagado)}
+                    </p>
+                  )}
                   {/* La liga sola en su fila, para que se lea completa. */}
                   <EnlacePantalla
                     href={ruta}
@@ -225,6 +257,14 @@ async function Contenido({ searchParams }) {
                       <BotonEliminar prendaId={prenda.id} nombre={prenda.nombre} />
                     )}
                   </div>
+                  {/* Pagada: confirmar la entrega con el código del
+                      comprador, o la fecha en que se entregó. */}
+                  {pagada && (
+                    <EntregaPrenda
+                      prendaId={prenda.id}
+                      entregadaTexto={fechaYHora(prenda.entregada_en)}
+                    />
+                  )}
                   {/* Solo la cuenta demo, y solo si hay un cobro vivo. Del
                       navegador solo viaja el id de la prenda: el cobro y el
                       monto los busca el server action en la base. */}

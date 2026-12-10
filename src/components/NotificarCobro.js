@@ -59,7 +59,7 @@ export function useNotificarCobro(cobroId) {
 
 // El formulario dentro del boleto. alternativa = true cuando va debajo del
 // QR (en computadora): lleva una línea punteada que lo separa.
-export default function NotificarCobro({ notificar, anticipo, alternativa = false }) {
+export default function NotificarCobro({ notificar, monto, alternativa = false }) {
   const { telefono, setTelefono, estado, mensaje, enviar, otraVez } = notificar;
   const campo = useRef(null);
   const listo = useRef(null);
@@ -83,7 +83,7 @@ export default function NotificarCobro({ notificar, anticipo, alternativa = fals
     return (
       <div className={clase}>
         <p ref={listo} tabIndex={-1} className={styles.notificarListo} role="status">
-          Listo. Abre tu app del banco y acepta el cobro de {pesos(anticipo)}.
+          Listo. Abre tu app del banco y acepta el cobro de {pesos(monto)}.
         </p>
         <button type="button" className={styles.botonOtraVez} onClick={otraVez}>
           Mandar otra vez

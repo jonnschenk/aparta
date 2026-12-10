@@ -28,7 +28,7 @@ const encabezados = { apikey: claveSupabase, Authorization: `Bearer ${claveSupab
 
 // 1) ¿Qué cobro tiene ahora la prenda?
 const consulta = await fetch(
-  `${urlSupabase}/rest/v1/prendas?id=eq.${encodeURIComponent(prendaId)}&select=cobro_id,anticipo,estado,bloqueo_id`,
+  `${urlSupabase}/rest/v1/prendas?id=eq.${encodeURIComponent(prendaId)}&select=cobro_id,anticipo,monto_cobro,tipo_pago,estado,bloqueo_id`,
   { headers: encabezados }
 );
 const [prenda] = await consulta.json();
@@ -37,9 +37,16 @@ if (!prenda?.cobro_id) {
   console.error(`La prenda "${prendaId}" no existe o no tiene un cobro vigente. Toca Apartar primero.`);
   process.exit(1);
 }
-console.log("Prenda:", prendaId, "|", prenda.estado, "| cobro:", prenda.cobro_id);
+console.log(
+  "Prenda:", prendaId, "|", prenda.estado, "|", prenda.tipo_pago ?? "anticipo",
+  "| cobro:", prenda.cobro_id
+);
 
-const monto = process.argv[2] ? Number(process.argv[2]) : Number(prenda.anticipo);
+// Sin monto en la línea de comandos: lo que se cobró (monto_cobro: anticipo
+// o precio). El respaldo en anticipo es para cobros de antes del cambio.
+const monto = process.argv[2]
+  ? Number(process.argv[2])
+  : Number(prenda.monto_cobro ?? prenda.anticipo);
 let evento;
 
 if (tipo === "pn") {

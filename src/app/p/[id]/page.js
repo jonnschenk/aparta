@@ -6,6 +6,7 @@ import { obtenerSupabase } from "../../../lib/supabase";
 import { estadoVigente } from "../../../lib/prendas";
 import { leerTienda } from "../../../lib/tiendas";
 import { esPrendaDeDemo } from "../../../lib/demo";
+import { huellaDePago } from "../../../lib/cobros";
 
 // La página pública de UNA prenda: /p/camiseta-negra, /p/otra-prenda...
 // Es la que el vendedor comparte y donde el comprador aparta.
@@ -19,7 +20,7 @@ async function leerPrenda(id) {
     const { data, error } = await obtenerSupabase()
       .from("prendas")
       .select(
-        "id, nombre, talla, precio, anticipo, foto, estado, bloqueada_hasta, vendedor_id, archivada_en"
+        "id, nombre, talla, precio, anticipo, modo_pago, foto, estado, bloqueada_hasta, vendedor_id, archivada_en, pago_id"
       )
       .eq("id", id)
       .maybeSingle();
@@ -33,8 +34,9 @@ async function leerPrenda(id) {
     // consulta, la página igual se muestra (con «Tienda» genérico).
     const tienda = await leerTienda(data.vendedor_id);
 
-    // Al navegador solo va lo que la tarjeta muestra: ni vendedor_id ni
-    // cobro_id salen de aquí.
+    // Al navegador solo va lo que la tarjeta muestra: ni vendedor_id, ni
+    // cobro_id, ni el folio (pago_id), ni el código de entrega salen de aquí.
+    const estado = estadoVigente(data);
     return {
       prenda: {
         id: data.id,
@@ -43,7 +45,11 @@ async function leerPrenda(id) {
         precio: Number(data.precio),
         anticipo: Number(data.anticipo),
         foto: data.foto,
-        estado: estadoVigente(data),
+        estado,
+        modoPago: data.modo_pago ?? "anticipo",
+        // Solo la huella del folio, y solo si ya está apartada: con ella el
+        // navegador de quien pagó reconoce su comprobante guardado.
+        huellaPago: estado === "apartada" ? huellaDePago(data.pago_id) : null,
       },
       tienda: tienda ? { nombre: tienda.nombre, instagram: tienda.instagram ?? null } : null,
       // Se decide aquí, en el servidor; al navegador solo llega true/false.

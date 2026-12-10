@@ -428,6 +428,98 @@
   outline-offset: 3px;
 }
 
+/* ---------- Comprobante (Comprobante.js) ----------
+   Una tarjeta blanca como el boleto, debajo de «Es tuya». Lo más grande es
+   el código de entrega, en Poppins y con letras separadas para leerlo en
+   voz alta; abajo, los datos del pago en filas con línea punteada. */
+.comprobante {
+  margin-top: 28px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--white);
+  text-align: left;
+}
+
+.tituloComprobante {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cajaCodigo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 20px 16px;
+  border-radius: 16px;
+  background: var(--mist);
+  text-align: center;
+}
+
+.etiquetaCodigo {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.codigo {
+  font-family: var(--h), system-ui, sans-serif;
+  font-size: 3rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.2em;
+  /* El espacio de la última letra se compensa para que quede centrado. */
+  margin-right: -0.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.instruccion {
+  max-width: 300px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.datosComprobante {
+  margin-top: 16px;
+}
+
+.datosComprobante > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.datosComprobante > div:last-child {
+  border-bottom: 0;
+}
+
+.datosComprobante dt {
+  flex: none;
+  color: var(--muted);
+}
+
+.datosComprobante dd {
+  min-width: 0;
+  text-align: right;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* El folio puede ser largo: letra un poco menor, que parta donde sea. */
+.folio {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ---------- Pantallas grandes (desde 900px) ----------
    En el celular no cambia nada. En pantallas grandes el conjunto se centra
    (también en vertical) con hasta 520px de ancho sobre el fondo niebla,

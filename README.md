@@ -86,6 +86,7 @@ Variables para el sitio publicado. **Nunca las subas al repositorio.**
    | `tiendas.sql` | Nombre e Instagram de la tienda de cada vendedor |
    | `cobro_push.sql` | Cobros por notificación push y `registrar_pago` |
    | `archivar_prendas.sql` | Eliminar (archivar) prendas desde el panel |
+   | `pago_completo.sql` | Pago completo, código de entrega y entrega confirmada |
 
    Si cambias la base, agrega el cambio como un archivo nuevo y vuelve a
    exportar `esquema.sql` con:

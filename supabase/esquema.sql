@@ -56,7 +56,14 @@ CREATE TABLE public.prendas (
     bloqueo_id uuid,
     vendedor_id uuid,
     archivada_en timestamp with time zone,
-    CONSTRAINT prendas_estado_check CHECK ((estado = ANY (ARRAY['disponible'::text, 'bloqueada'::text, 'apartada'::text])))
+    modo_pago text DEFAULT 'anticipo'::text NOT NULL,
+    tipo_pago text,
+    monto_cobro numeric(10,2),
+    codigo_entrega text,
+    entregada_en timestamp with time zone,
+    CONSTRAINT prendas_estado_check CHECK ((estado = ANY (ARRAY['disponible'::text, 'bloqueada'::text, 'apartada'::text]))),
+    CONSTRAINT prendas_modo_pago_check CHECK ((modo_pago = ANY (ARRAY['anticipo'::text, 'completo'::text, 'ambos'::text]))),
+    CONSTRAINT prendas_tipo_pago_check CHECK (((tipo_pago IS NULL) OR (tipo_pago = ANY (ARRAY['anticipo'::text, 'completo'::text]))))
 );
 
 
@@ -119,6 +126,8 @@ declare
   v_filas integer;
   v_prenda text;
   v_resultado text;
+  v_letras constant text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  v_codigo text := '';
 begin
   insert into pagos (pago_id, cobro_id, monto, pagado_en, resultado)
   values (p_pago_id, p_cobro_id, p_monto, p_pagado_en, 'pendiente')
@@ -142,13 +151,18 @@ begin
   if v_prenda is null then
     v_resultado := 'cobro_desconocido';
   else
+    for i in 1..4 loop
+      v_codigo := v_codigo || substr(v_letras, 1 + floor(random() * length(v_letras))::int, 1);
+    end loop;
+
     update prendas
        set estado = 'apartada',
            pago_id = p_pago_id,
-           bloqueada_hasta = null
+           bloqueada_hasta = null,
+           codigo_entrega = v_codigo
      where id = v_prenda
        and estado = 'bloqueada'
-       and anticipo <= p_monto;
+       and coalesce(monto_cobro, anticipo) <= p_monto;
     get diagnostics v_filas = row_count;
 
     if v_filas = 1 then
