@@ -12,6 +12,7 @@ import {
 import { QRCodeSVG } from "qrcode.react";
 import { pesos } from "../lib/formato";
 import NotificarCobro, { useNotificarCobro } from "./NotificarCobro";
+import Comprobante from "./Comprobante";
 import FondoPagina from "./FondoPagina";
 import styles from "./PantallaPago.module.css";
 
@@ -52,6 +53,8 @@ const AL_PAGAR = (clase) => ({ pagado: clase, default: "none" });
 export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   const [restante, setRestante] = useState(() => segundosHasta(cobro.venceEn));
   const [pagado, setPagado] = useState(false);
+  // Los datos del comprobante, tal como los da el servidor al confirmar el pago.
+  const [comprobante, setComprobante] = useState(null);
   const movil = useSyncExternalStore(suscribirMovil, esMovilAhora, esMovilEnServidor);
   // En celular el QR está escondido hasta que se pide.
   const [quiereQr, setQuiereQr] = useState(false);
@@ -60,6 +63,11 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
 
   const vencido = restante === 0;
   const qrPrimero = !movil || quiereQr;
+  // Tipo y monto del cobro, como los regresó /api/apartar (de la base).
+  const completo = cobro.tipo === "completo";
+  const monto = cobro.monto;
+  const nombreEstado = completo ? "Pagada" : "Apartada";
+  const queSePaga = completo ? "Pago" : "Anticipo";
 
   // Al tocar «Prefiero escanear un QR», el foco pasa al QR (el botón ya no
   // existe y, sin esto, el foco se perdería).
@@ -93,12 +101,21 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
         );
         const datos = await respuesta.json();
         if (activo && datos.pagado) {
+          const nuevo = {
+            tipo: datos.tipo,
+            monto: datos.monto,
+            codigo: datos.codigo,
+            folio: datos.folio,
+            pagadoEn: datos.pagadoEn,
+            huella: datos.huella,
+          };
           // El cambio va dentro de una transición con el tipo "pagado":
           // así se dispara la animación del boleto.
           startTransition(() => {
             addTransitionType("pagado");
             setPagado(true);
-            onPagado();
+            setComprobante(nuevo);
+            onPagado(nuevo);
           });
         }
       } catch {
@@ -118,7 +135,11 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
   // Lo que se anuncia al lector de pantalla cuando cambia el estado.
   let anuncio = "";
   if (pagado) {
-    anuncio = `Pago recibido. Apartada. Anticipo de ${pesos(prenda.anticipo)} MXN.`;
+    const montoPagado = comprobante?.monto ?? monto;
+    anuncio = `Pago recibido. ${nombreEstado}. ${queSePaga} de ${pesos(montoPagado)} MXN.`;
+    if (comprobante?.codigo) {
+      anuncio += ` Tu código de entrega es ${comprobante.codigo.split("").join(" ")}.`;
+    }
   } else if (vencido) {
     anuncio = "Tiempo agotado.";
   }
@@ -157,9 +178,9 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
               <img className={styles.foto} src={prenda.foto} alt={prenda.nombre} />
             ) : (
               <>
-                <h1 className={styles.monto}>{pesos(prenda.anticipo)}</h1>
+                <h1 className={styles.monto}>{pesos(monto)}</h1>
                 <p className={styles.concepto}>
-                  Anticipo de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
+                  {queSePaga} de {prenda.nombre.toLowerCase()}, talla {prenda.talla}
                 </p>
 
                 {vencido ? (
@@ -184,18 +205,22 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
                         fgColor="#2c363e"
                         bgColor="#ffffff"
                         role="img"
-                        aria-label="Código QR de CoDi para pagar el anticipo"
+                        aria-label={
+                          completo
+                            ? "Código QR de CoDi para pagar la prenda"
+                            : "Código QR de CoDi para pagar el anticipo"
+                        }
                       />
                     </div>
                     <NotificarCobro
                       notificar={notificar}
-                      anticipo={prenda.anticipo}
+                      monto={monto}
                       alternativa
                     />
                   </>
                 ) : (
                   <>
-                    <NotificarCobro notificar={notificar} anticipo={prenda.anticipo} />
+                    <NotificarCobro notificar={notificar} monto={monto} />
                     <button
                       type="button"
                       className={styles.verQr}
@@ -228,10 +253,10 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
                   >
                     <path d="M4 12.5l5 5L20 6.5" />
                   </svg>
-                  Apartada
+                  {nombreEstado}
                 </span>
                 <span className={styles.suave}>
-                  Anticipo de {pesos(prenda.anticipo)} MXN
+                  {queSePaga} de {pesos(comprobante?.monto ?? monto)} MXN
                 </span>
               </>
             ) : (
@@ -262,10 +287,14 @@ export default function PantallaPago({ prenda, cobro, onPagado, onVolver }) {
         <ViewTransition enter={AL_PAGAR("aparece")}>
           <div className={styles.final}>
             <h1 className={styles.esTuya}>Es tuya</h1>
-            <p className={styles.resto}>
-              Los {pesos(prenda.precio - prenda.anticipo)} restantes los acuerdas
-              con quien vende.
-            </p>
+            {/* El resto por pagar solo existe con anticipo. */}
+            {!completo && (
+              <p className={styles.resto}>
+                Los {pesos(Math.max(0, prenda.precio - (comprobante?.monto ?? monto)))}{" "}
+                restantes los acuerdas con quien vende.
+              </p>
+            )}
+            {comprobante && <Comprobante comprobante={comprobante} prenda={prenda} />}
           </div>
         </ViewTransition>
       ) : (

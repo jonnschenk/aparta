@@ -5,7 +5,7 @@ import { conceptoSeguro, obtenerIp } from "../../../lib/cobros";
 // Manda el cobro CoDi como NOTIFICACIÓN PUSH a la app del banco del
 // comprador. Sirve cuando abre la liga en su celular y no puede escanear un
 // QR que está en su propia pantalla. Es el mismo cobro (misma prenda, mismo
-// bloqueo, mismo anticipo); solo cambia cómo le llega.
+// bloqueo, mismo monto); solo cambia cómo le llega.
 
 const PEY_PN_URL = "https://api.pey.mx/codi/pn";
 
@@ -97,7 +97,7 @@ export async function POST(request) {
   // 2) La prenda de ESE cobro, todavía bloqueada y con el bloqueo vigente.
   const { data: prenda, error: errorPrenda } = await supabase
     .from("prendas")
-    .select("id, nombre, anticipo, bloqueo_id, bloqueada_hasta")
+    .select("id, nombre, anticipo, monto_cobro, tipo_pago, bloqueo_id, bloqueada_hasta")
     .eq("cobro_id", cobroId)
     .eq("estado", "bloqueada")
     .gt("bloqueada_hasta", new Date().toISOString())
@@ -149,9 +149,14 @@ export async function POST(request) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        amount: Number(prenda.anticipo), // de la base, nunca del navegador
+        // De la base, nunca del navegador: lo que se guardó al crear el
+        // cobro (anticipo o precio). El respaldo en anticipo cubre una fila
+        // que, por algo raro, no tuviera monto_cobro.
+        amount: Number(prenda.monto_cobro ?? prenda.anticipo),
         phoneNumber: numero,
-        concept: conceptoSeguro(`Anticipo ${prenda.nombre}`),
+        concept: conceptoSeguro(
+          `${prenda.tipo_pago === "completo" ? "Pago" : "Anticipo"} ${prenda.nombre}`
+        ),
         expiration,
         numRef: "1",
         metadata: { prendaId: prenda.id, bloqueoId: prenda.bloqueo_id },

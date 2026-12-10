@@ -37,7 +37,7 @@
      bloque de texto con su aire (~270px). La foto usa lo demás. En rem
      (326px con la letra normal): si la persona agranda la letra, la
      reserva crece con ella y la foto se achica para dejarle lugar. */
-  --reserva: 20.375rem;
+  --reserva: calc(20.375rem + var(--extra-boton, 0px));
   /* Separación entre el encabezado y la foto: 4% del alto de la pantalla,
      entre 16 y 40px. */
   --aire-foto: clamp(16px, 4dvh, 40px);
@@ -67,7 +67,14 @@
    arriba: la foto se achica eso mismo para que todo siga cabiendo sin
    scroll. */
 .pantalla:has(.regresar) {
-  --reserva: calc(20.375rem + 40px + var(--aire-foto));
+  --reserva: calc(20.375rem + 40px + var(--aire-foto) + var(--extra-boton, 0px));
+}
+
+/* Con dos botones («Apartar» y «Pagar completo»), el bloque de texto crece
+   lo que mide el segundo botón con su separación: la foto se achica eso
+   mismo para que todo siga cabiendo sin scroll. */
+.pantalla:has(.botonSecundario) {
+  --extra-boton: 4.125rem;
 }
 
 /* En pantallas muy bajas (iPhone SE) la foto puede bajar a 10rem de ancho
@@ -245,19 +252,40 @@
   transition: transform 0.35s var(--spring);
 }
 
-.boton:focus-visible {
+/* Botón secundario («Pagar completo» cuando también se puede apartar): la
+   misma cápsula, en blanco con contorno de tinta. Debajo del principal. */
+.botonSecundario {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 24px;
+  margin-top: 10px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.35s var(--spring);
+}
+
+.boton:focus-visible,
+.botonSecundario:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 3px;
 }
 
 /* El crecimiento al pasar el cursor, solo con mouse (en el celular no hay). */
 @media (hover: hover) and (pointer: fine) {
-  .boton:hover {
+  .boton:hover,
+  .botonSecundario:hover {
     transform: scale(1.03);
   }
 }
 
-.boton:active {
+.boton:active,
+.botonSecundario:active {
   transform: scale(0.97);
 }
 
@@ -265,6 +293,13 @@
    sin transparencias, para que siga pasando contraste (5.25:1). */
 .boton:disabled {
   background: var(--mist);
+  color: var(--muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.botonSecundario:disabled {
+  border-color: var(--line);
   color: var(--muted);
   cursor: not-allowed;
   transform: none;
@@ -363,7 +398,10 @@
 @media (prefers-reduced-motion: reduce) {
   .boton,
   .boton:hover,
-  .boton:active {
+  .boton:active,
+  .botonSecundario,
+  .botonSecundario:hover,
+  .botonSecundario:active {
     transition: none;
     transform: none;
   }
@@ -399,17 +437,20 @@
 .entrada .detalle > :nth-child(1) { --orden: 2; } /* nombre y precio */
 .entrada .detalle > :nth-child(2) { --orden: 3; } /* talla */
 .entrada .detalle > :nth-child(3) { --orden: 4; } /* botón */
-.entrada .detalle > :nth-child(4) { --orden: 5; } /* aviso o nota */
-.entrada .detalle > :nth-child(5) { --orden: 6; } /* nota */
+.entrada .detalle > :nth-child(4) { --orden: 5; } /* segundo botón, aviso o nota */
+.entrada .detalle > :nth-child(5) { --orden: 6; } /* aviso o nota */
+.entrada .detalle > :nth-child(6) { --orden: 7; } /* nota */
 
 /* Espera del cobro: el botón pasa a tinta (como el logo sobre fondo oscuro)
    y los dos puntos de la marca laten uno tras otro. Va después de
    :disabled para ganarle (el botón está desactivado mientras espera). */
-.boton[aria-busy="true"] {
+.boton[aria-busy="true"],
+.botonSecundario[aria-busy="true"] {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--white);
   cursor: progress;

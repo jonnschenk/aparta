@@ -83,7 +83,9 @@ En el panel de la cuenta demo, toca **«Reiniciar demo»**. O en SQL:
 ```sql
 update prendas
    set estado = 'disponible', bloqueada_hasta = null,
-       cobro_id = null, pago_id = null, bloqueo_id = null
+       cobro_id = null, pago_id = null, bloqueo_id = null,
+       tipo_pago = null, monto_cobro = null,
+       codigo_entrega = null, entregada_en = null
  where id = 'camiseta-negra';
 ```
 
@@ -95,7 +97,9 @@ Cambia `libreta-zxni` por el id de la prenda. **Nunca quites el `where`**: sin
 ```sql
 update prendas
    set estado = 'disponible', bloqueada_hasta = null,
-       cobro_id = null, pago_id = null, bloqueo_id = null
+       cobro_id = null, pago_id = null, bloqueo_id = null,
+       tipo_pago = null, monto_cobro = null,
+       codigo_entrega = null, entregada_en = null
  where id = 'libreta-zxni';
 ```
 
@@ -104,7 +108,8 @@ update prendas
 `archivada_en` con fecha = la prenda se eliminó desde el panel.
 
 ```sql
-select id, nombre, estado, bloqueada_hasta, cobro_id, archivada_en
+select id, nombre, estado, modo_pago, tipo_pago, monto_cobro,
+       codigo_entrega, entregada_en, bloqueada_hasta, cobro_id, archivada_en
   from prendas
  order by id;
 ```

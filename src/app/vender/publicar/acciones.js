@@ -58,6 +58,7 @@ export async function publicarPrenda(_estadoAnterior, formData) {
     talla: formData.get("talla"),
     precio: formData.get("precio"),
     anticipo: formData.get("anticipo"),
+    modoPago: formData.get("modoPago"),
   };
   const { valores, errores } = validarPrenda(textos);
 
@@ -109,6 +110,7 @@ export async function publicarPrenda(_estadoAnterior, formData) {
       talla: valores.talla,
       precio: valores.precio,
       anticipo: valores.anticipo,
+      modo_pago: valores.modoPago,
       foto: urlFoto,
       estado: "disponible",
       vendedor_id: vendedor.id,
